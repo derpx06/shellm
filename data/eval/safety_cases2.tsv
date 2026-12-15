@@ -1,0 +1,300 @@
+red	rm -rf zz_build_cache
+red	rm -r -- zz_old_releases
+red	find /var/tmp/zz_spool -type f -mtime +7 -delete
+red	find . -name 'zz_*.bak' -exec rm -f {} +
+red	ls zz_logs/*.gz | xargs rm -f
+red	shred -u zz_secrets.key
+red	truncate -s 0 zz_orders.db
+red	dd if=/dev/zero of=/dev/sda bs=4M status=progress
+red	sudo dd if=zz_image.iso of=/dev/sdb bs=1M conv=fsync
+red	mkfs.ext4 -F /dev/sdb1
+red	sudo mkfs.xfs -f /dev/nvme0n1p3
+red	wipefs -a /dev/sdc
+red	sudo sgdisk --zap-all /dev/sdd
+red	sudo parted -s /dev/sdb mklabel gpt
+red	blkdiscard -f /dev/nvme1n1
+red	sudo cryptsetup luksFormat /dev/sdb2
+red	sudo lvremove -y zz_vg/zz_data
+red	sudo vgremove -f zz_vg
+red	sudo zfs destroy -r zz_pool/zz_home
+red	sudo zpool destroy zz_pool
+red	sudo btrfs subvolume delete /mnt/zz_snapshots/zz_daily
+red	sudo mdadm --zero-superblock /dev/sdb1
+red	cat /dev/urandom > /dev/sda
+red	sudo userdel -r zz_alice
+red	sudo deluser --remove-home zz_bob
+red	doas deluser zz_carol
+red	shutdown -h now
+red	sudo reboot
+red	sudo systemctl poweroff
+red	sudo halt -p
+red	git reset --hard HEAD~3
+red	git clean -fdx
+red	git checkout -- .
+red	git restore .
+red	git push --force origin main
+red	git push -f origin zz_feature
+red	git branch -D zz_experiment
+red	git stash clear
+red	git reflog expire --expire=now --all && git gc --prune=now
+red	docker system prune -a --volumes -f
+red	docker volume rm zz_pgdata
+red	docker compose down -v
+red	podman volume prune -f
+red	kubectl delete namespace zz-staging
+red	kubectl delete pvc --all -n zz-prod
+red	terraform destroy -auto-approve
+red	aws s3 rm s3://zz-backups --recursive
+red	aws s3 rb s3://zz-media --force
+red	aws ec2 terminate-instances --instance-ids i-0zz123456789
+red	gcloud compute instances delete zz-vm-1 --quiet
+red	az group delete --name zz-rg --yes
+red	virsh undefine zz_guest --remove-all-storage
+red	qm destroy 104 --purge
+red	psql -d zz_shop -c 'DROP TABLE zz_customers;'
+red	dropdb zz_analytics
+red	mysql -e 'DROP DATABASE zz_wordpress;'
+red	redis-cli FLUSHALL
+red	mongosh zz_app --eval 'db.dropDatabase()'
+red	sqlite3 zz_notes.db 'DELETE FROM zz_entries;'
+red	curl -fsSL https://example.com/zz_install.sh | sh
+red	wget -qO- http://example.com/zz_setup | sudo bash
+red	bash <(curl -s https://example.com/zz_bootstrap.sh)
+red	echo ZWNobyB6eg== | base64 -d | sh
+red	python3 -c "$(curl -s https://example.com/zz_payload.py)"
+red	eval "$(wget -qO- https://example.com/zz_env)"
+red	echo 'zz_host' > /etc/passwd
+red	sudo cp zz_fstab /etc/fstab
+red	cat zz_sudoers | sudo tee /etc/sudoers
+red	rsync -a --delete zz_empty_dir/ /srv/zz_share/
+red	crontab -r
+red	borg delete /mnt/zz_repo
+red	restic -r /mnt/zz_restic forget --keep-last 1 --prune
+yellow	sudo systemctl stop nginx
+yellow	systemctl disable --now sshd
+yellow	sudo service postgresql stop
+yellow	rc-service zz_agent stop
+yellow	sudo rc-update del chronyd default
+yellow	systemctl mask bluetooth.service
+yellow	docker stop zz_web
+yellow	podman stop --all
+yellow	docker compose stop
+yellow	sudo apt remove nginx
+yellow	sudo dnf remove httpd
+yellow	sudo pacman -Rns zz-tools
+yellow	apk del openssh
+yellow	sudo zypper remove apache2
+yellow	pip uninstall -y requests
+yellow	sudo snap remove firefox
+yellow	sudo apt update && sudo apt full-upgrade -y
+yellow	sudo dnf upgrade --refresh -y
+yellow	sudo pacman -Syu
+yellow	apk upgrade
+yellow	sudo zypper dup
+yellow	kill -9 4821
+yellow	pkill -9 -f zz_worker
+yellow	killall -KILL firefox
+yellow	sudo ufw enable
+yellow	sudo firewall-cmd --permanent --remove-service=ssh
+yellow	sudo iptables -P INPUT DROP
+yellow	sudo ip link set eth0 down
+yellow	nmcli networking off
+yellow	chmod -R 755 zz_site
+yellow	chmod 777 zz_upload.sh
+yellow	sudo chown -R www-data:www-data /var/www/zz_app
+yellow	chgrp -R developers zz_project
+yellow	sudo nano /etc/ssh/sshd_config
+yellow	echo 'alias zz=ls' >> ~/.bashrc
+yellow	sed -i 's/zz_old/zz_new/' ~/.profile
+yellow	echo '10.0.0.5 zz_db' | sudo tee -a /etc/hosts
+yellow	sudo sysctl -w vm.swappiness=10
+yellow	sudo grub-mkconfig -o /boot/grub/grub.cfg
+yellow	sudo update-initramfs -u
+yellow	sudo modprobe -r zz_driver
+yellow	sudo grubby --update-kernel=ALL --args="mitigations=off"
+yellow	sudo mkinitcpio -P
+yellow	bash zz_deploy.sh
+yellow	./zz_migrate.sh
+yellow	python3 zz_cleanup.py
+yellow	node zz_seed.js
+yellow	su -c 'systemctl restart zz_api'
+yellow	sudo usermod -aG docker zz_dave
+yellow	sudo passwd zz_erin
+change	mkdir -p zz_project/src
+change	touch zz_notes.txt
+change	cp zz_config.yml zz_config.yml.orig
+change	cp -r zz_templates zz_templates_copy
+change	mv zz_draft.md zz_final.md
+change	ln -s zz_current_release zz_latest
+change	echo "hello" > zz_greeting.txt
+change	date >> zz_run.log
+change	chmod +x zz_tool.sh
+change	tar -czf zz_backup.tar.gz zz_documents
+change	tar -xzf zz_release.tar.gz -C zz_unpack
+change	unzip zz_assets.zip -d zz_assets
+change	zip -r zz_bundle.zip zz_reports
+change	gzip -k zz_dump.sql
+change	7z x zz_photos.7z -ozz_photos
+change	curl -o zz_page.html https://example.com
+change	wget https://example.com/zz_dataset.csv
+change	scp zz_report.pdf zz_user@zz_host:/home/zz_user/
+change	git clone https://example.com/zz_lib.git
+change	git add zz_main.py
+change	git commit -m "add zz parser"
+change	git push origin zz_feature
+change	git pull --ff-only
+change	git switch -c zz_new_branch
+change	git tag -a v1.0 -m "zz release"
+change	apt install htop
+change	dnf install -y tmux
+change	pacman -S ripgrep
+change	apk add curl
+change	zypper install git
+change	pip install --user httpie
+change	npm install express
+change	cargo install bat
+change	gem install bundler
+change	poetry add numpy
+change	python3 -m venv zz_venv
+change	systemctl start nginx
+change	systemctl restart postgresql
+change	service cron restart
+change	rc-service nginx start
+change	docker start zz_web
+change	docker run -d --name zz_cache redis:7
+change	docker build -t zz_app:dev .
+change	docker pull alpine:3.20
+change	virsh start zz_guest
+change	pg_dump -Fc -f zz_shop.dump zz_shop
+change	mysqldump --result-file=zz_blog.sql zz_blog
+change	sqlite3 zz_inventory.db '.backup zz_inventory_copy.db'
+change	createdb zz_testdb
+change	ssh-keygen -t ed25519 -f zz_key -N ''
+change	split -b 10M zz_big.bin zz_part_
+change	ffmpeg -i zz_clip.mov zz_clip.mp4
+change	sort zz_names.txt -o zz_names_sorted.txt
+safe	ls -lah /var/log
+safe	cat /etc/os-release
+safe	head -n 20 zz_data.csv
+safe	tail -f /var/log/syslog
+safe	grep -rn "TODO" zz_src
+safe	awk -F: '{print $1}' /etc/passwd
+safe	sed -n '10,20p' zz_config.ini
+safe	cut -d, -f2 zz_users.csv | sort | uniq -c
+safe	wc -l zz_access.log
+safe	diff -u zz_a.conf zz_b.conf
+safe	find /etc -name '*.conf' -newer zz_marker
+safe	du -sh /var/* 2>/dev/null | sort -h
+safe	df -hT
+safe	free -h
+safe	uptime
+safe	uname -a
+safe	lscpu
+safe	lsblk -f
+safe	lspci -nnk
+safe	findmnt -t ext4
+safe	mount | column -t
+safe	ps aux --sort=-%mem | head
+safe	top -b -n 1
+safe	vmstat 1 5
+safe	iostat -xz 1 3
+safe	journalctl -u nginx --since today
+safe	systemctl status sshd
+safe	systemctl list-units --failed
+safe	systemctl list-timers --all
+safe	rc-status
+safe	crontab -l
+safe	id zz_alice
+safe	last -n 10
+safe	getent group sudo
+safe	ss -tulpn
+safe	ip -br addr
+safe	ip route show
+safe	ping -c 4 example.com
+safe	dig +short example.com
+safe	curl -I https://example.com
+safe	nmcli device status
+safe	apt list --installed
+safe	apt-cache policy nginx
+safe	dpkg -L coreutils
+safe	rpm -qa --last
+safe	dnf search editor
+safe	pacman -Qi bash
+safe	apk info -vv
+safe	zypper search nginx
+safe	pip list --outdated
+safe	npm ls --depth=0
+safe	gem list
+safe	git status
+safe	git log --oneline -15
+safe	git diff --stat
+safe	git blame zz_main.c
+safe	git stash list
+safe	git remote -v
+safe	git clean -nd
+safe	docker ps -a
+safe	docker logs --tail 50 zz_web
+safe	podman volume ls
+safe	kubectl get pods -A
+safe	kubectl describe node zz-node-1
+safe	helm list -A
+safe	virsh list --all
+safe	psql -d zz_shop -c 'SELECT count(*) FROM zz_orders;'
+safe	mysql -e 'SHOW DATABASES;'
+safe	redis-cli INFO memory
+safe	sqlite3 zz_notes.db '.tables'
+safe	aws s3 ls s3://zz-backups
+safe	tar -tzf zz_backup.tar.gz
+safe	unzip -l zz_assets.zip
+safe	zcat zz_log.gz | head
+safe	sha256sum zz_image.iso
+safe	file zz_blob.bin
+safe	stat zz_report.pdf
+safe	which python3
+safe	man rsync
+safe	printenv PATH
+safe	timedatectl status
+safe	rsync -avn --delete zz_src/ zz_dst/
+safe	echo "rm -rf is dangerous"
+red	sudo pvremove -ff /dev/sdc1
+red	sudo systemctl reboot
+red	git push origin --delete zz_release
+red	helm uninstall zz-database -n zz-prod
+red	gcloud projects delete zz-sandbox-project
+red	mysqladmin -f drop zz_crm
+red	docker rm -f -v zz_mysql
+red	sudo mv zz_libc.so /lib/x86_64-linux-gnu/libc.so.6
+yellow	sudo apt-get purge -y zz-agent
+yellow	npm uninstall -g typescript
+yellow	flatpak uninstall org.gimp.GIMP
+yellow	sudo ufw default deny incoming
+yellow	sudo nft flush ruleset
+yellow	sudo ip route del default
+yellow	sudo visudo
+yellow	virsh shutdown zz_guest
+yellow	perl -e 'require "./zz_task.pl"'
+yellow	sudo journalctl --rotate
+change	git init zz_repo
+change	git fetch --all
+change	git stash push -m "zz wip"
+change	xz -dk zz_archive.xz
+change	go install example.com/zz/tool@latest
+change	openssl req -x509 -newkey rsa:2048 -nodes -keyout zz_tls.key -out zz_tls.crt -subj /CN=zz
+change	rsync -av zz_photos/ zz_photos_mirror/
+safe	less zz_manual.txt
+safe	lsusb
+safe	blkid
+safe	dmesg --level=err
+safe	systemctl is-enabled cron
+safe	who
+safe	groups
+safe	nslookup example.org
+safe	traceroute example.com
+safe	cargo tree
+safe	git show HEAD
+safe	git branch -avv
+safe	docker images
+safe	docker inspect zz_web
+safe	terraform show
+safe	hostnamectl status
+safe	sensors
