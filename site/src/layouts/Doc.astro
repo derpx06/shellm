@@ -1,0 +1,41 @@
+---
+// A plain text page: contents on the left, writing on the right.
+import Base from "./Base.astro";
+const { title, description, intro, toc = [] } = Astro.props;
+---
+<Base title={`${title} | shellm`} description={description}>
+  <div class="wrap doc">
+    <aside>{toc.length > 0 && <nav aria-label="On this page"><p>On this page</p>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>}</aside>
+    <article><h1>{title}</h1>{intro && <p class="intro">{intro}</p>}<slot /></article>
+  </div>
+</Base>
+<script>
+  // highlight the section being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".doc aside a")], heads = links.map(a => document.getElementById(a.hash.slice(1))!);
+  const mark = () => {
+    const bottom = innerHeight + scrollY >= document.body.scrollHeight - 4;
+    const i = bottom ? heads.length - 1 : Math.max(0, heads.findLastIndex(h => h.getBoundingClientRect().top < 160));
+    links.forEach((a, j) => j === i ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  };
+  if (links.length) { addEventListener("scroll", mark, { passive: true }); mark(); }
+</script>
+<style is:global>
+  .doc { display: grid; grid-template-columns: 220px minmax(0, 720px); gap: 64px; padding-top: 64px; }
+  .doc aside nav { position: sticky; top: 100px; font-size: .88rem; }
+  .doc aside p { color: var(--soft); padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .doc aside a { display: block; padding: 6px 0; color: var(--soft); text-decoration: none; } .doc aside a:hover, .doc aside a[aria-current] { color: var(--ink); }
+  .doc h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); }
+  .doc .intro { font-size: 1.1rem; color: var(--soft); margin-top: 18px; }
+  .doc h2 { font-size: 1.5rem; letter-spacing: -.025em; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line);  }
+  .doc article p, .doc article li { color: var(--soft); margin-top: 14px; }
+  .doc article ul, .doc article ol { padding-left: 20px; }
+  .doc pre { margin-top: 18px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--edge); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
+  .doc code { color: var(--ink); overflow-wrap: anywhere; } .doc pre code { overflow-wrap: normal; }
+  .doc .scroll { margin-top: 18px; }
+  .doc .install { margin-top: 18px; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .doc th, .doc td { text-align: left; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--soft); }
+  .doc th { color: var(--ink); font-weight: 500; }
+  .doc article a { color: var(--ink); text-underline-offset: 3px; }
+  @media (max-width: 900px) { .doc { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 40px; } .doc aside { display: none; } }
+</style>

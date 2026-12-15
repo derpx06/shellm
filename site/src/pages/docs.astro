@@ -1,0 +1,86 @@
+---
+import Doc from "../layouts/Doc.astro";
+import Install from "../components/Install.astro";
+const toc = [["install", "Install"], ["use", "Everyday use"], ["marks", "Warnings"], ["systems", "Supported systems"], ["memory", "Memory"], ["settings", "Settings"], ["trouble", "Troubleshooting"], ["privacy", "Privacy"], ["uninstall", "Uninstall"]];
+---
+<Doc title="Documentation" description="Install shellm, use it from your prompt, and fix common problems." intro="Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first." {toc}>
+  <h2 id="install">Install</h2>
+  <Install />
+  <p>The installer downloads the model (531 MB), shows the lines it adds to your shell startup file and asks before adding them. A cut download continues where it stopped, and the model file is checked against a checksum. Everything goes into your home folder.</p>
+  <p>Then open a <strong>new</strong> terminal. Run <code>shellm --setup</code> at any time to check or repair.</p>
+
+  <h2 id="use">Everyday use</h2>
+  <div class="scroll"><table>
+    <tr><th>You do</th><th>You get</th></tr>
+    <tr><td><code>shellm show my ip</code></td><td>The command on your next prompt.</td></tr>
+    <tr><td><code>shellm</code></td><td>A small panel: type the words, compare answers, pick one, or press <code>e</code> to change the words.</td></tr>
+    <tr><td>Type words, press <code>Alt-E</code></td><td>The words turn into the command.</td></tr>
+    <tr><td><code>Alt-E</code> again</td><td>Up to three answers with a short explanation. Arrows and Enter choose, Esc leaves.</td></tr>
+    <tr><td><code>shellm --explain 'rm -rf build'</code></td><td>What the command does and how risky it is. It is not run.</td></tr>
+  </table></div>
+  <p>Words containing <code>' &amp; | &gt;</code> need quotes, or run plain <code>shellm</code> and type them there. In bash and fish also quote <code>*</code>.</p>
+
+  <h2 id="marks">Warnings</h2>
+  <div class="scroll"><table>
+    <tr><th>Mark</th><th>Meaning</th></tr>
+    <tr><td><code>!!</code></td><td>Can destroy data or take the machine down.</td></tr>
+    <tr><td><code>!</code></td><td>Know this first: services, network, admin rights, overwriting, or code it cannot check.</td></tr>
+    <tr><td><code>~</code></td><td>Changes something.</td></tr>
+    <tr><td>no mark</td><td>Every part is a known read-only command.</td></tr>
+  </table></div>
+  <p>A program shellm does not know is always marked. The marks come from reading the text of the command: a safety net, not a proof. shellm can be wrong, so read before you press Enter.</p>
+  <p>If the command does the reverse of your words, shellm says so in red. If you did not name a file or a host, it leaves a gap for you to fill.</p>
+
+  <h2 id="systems">Supported systems</h2>
+  <div class="scroll"><table>
+    <tr><th>Family</th><th>Includes</th><th>Packages</th></tr>
+    <tr><td>Debian</td><td>Ubuntu, Mint, Pop!_OS, Kali, Raspberry Pi OS, elementary, Zorin</td><td><code>apt</code></td></tr>
+    <tr><td>Red Hat</td><td>Fedora, RHEL, CentOS Stream, AlmaLinux, Rocky, Oracle, Amazon Linux</td><td><code>dnf</code></td></tr>
+    <tr><td>Arch</td><td>Manjaro, EndeavourOS, Garuda, CachyOS</td><td><code>pacman</code></td></tr>
+    <tr><td>Alpine</td><td></td><td><code>apk</code></td></tr>
+    <tr><td>SUSE</td><td>openSUSE Leap and Tumbleweed, SLES</td><td><code>zypper</code></td></tr>
+  </table></div>
+  <p>Other Linux works with generic commands and warns on package commands. On Windows, use WSL. If a computer cannot run shellm, the installer says so and changes nothing.</p>
+
+  <h2 id="memory">Memory</h2>
+  <p>The model loads on your first question and adapts to the memory that is free at that moment. It also unloads early when the system is waiting for memory.</p>
+  <div class="scroll"><table>
+    <tr><th>Free memory</th><th>What happens</th></tr>
+    <tr><td>1.5 GB or more</td><td>Full model, kept ready for 10 minutes after the last question.</td></tr>
+    <tr><td>0.6 to 1.5 GB</td><td>A smaller copy of the model, made once on your machine (about 400 MB), kept 2 minutes.</td></tr>
+    <tr><td>0.35 to 0.6 GB</td><td>Loaded for each question and released after it; one answer only.</td></tr>
+    <tr><td>Less</td><td>A clear message; nothing is loaded.</td></tr>
+  </table></div>
+
+  <h2 id="settings">Settings</h2>
+  <div class="scroll"><table>
+    <tr><th>Command or variable</th><th>Does</th></tr>
+    <tr><td><code>--doctor</code></td><td>Checks everything.</td></tr>
+    <tr><td><code>--status</code>, <code>--stop</code></td><td>Shows whether the model is loaded, or frees its memory.</td></tr>
+    <tr><td><code>--make-small</code></td><td>Makes the smaller model copy.</td></tr>
+    <tr><td><code>--install-shell bash</code></td><td>Adds the shell lines for bash, zsh or fish.</td></tr>
+    <tr><td><code>SHELLM_KEY</code></td><td>A key other than Alt-E (readline form). Set it before the shellm lines in your shell file.</td></tr>
+    <tr><td><code>SHELLM_IDLE</code></td><td>Seconds the model stays loaded.</td></tr>
+    <tr><td><code>SHELLM_THREADS</code></td><td>Processor threads to use.</td></tr>
+    <tr><td><code>SHELLM_MODEL_DIR</code></td><td>Folder holding the model file.</td></tr>
+    <tr><td><code>SHELLM_NO_SERVER=1</code></td><td>No background process.</td></tr>
+    <tr><td><code>NO_COLOR</code></td><td>Plain output.</td></tr>
+  </table></div>
+
+  <h2 id="trouble">Troubleshooting</h2>
+  <div class="scroll"><table>
+    <tr><th>What happens</th><th>What to do</th></tr>
+    <tr><td>The command is printed but not typed on the prompt</td><td>Open a new terminal, or source your shell's startup file.</td></tr>
+    <tr><td>Alt-E does nothing</td><td>Turn on "Alt sends Escape" in your terminal, or set <code>SHELLM_KEY</code>.</td></tr>
+    <tr><td>The first answer is slow</td><td>The model is loading.</td></tr>
+    <tr><td>Not enough memory</td><td>Close something large.</td></tr>
+    <tr><td>Anything else</td><td>Run <code>shellm --doctor</code>.</td></tr>
+  </table></div>
+
+  <h2 id="privacy">Privacy</h2>
+  <p>The network is used to install shellm. After that it needs none. Each request stands alone: no history is kept and your words are not written to disk. shellm reads your distribution name and file names near the folder you are in, to check its own answer. Your shell's history works as usual.</p>
+
+  <h2 id="uninstall">Uninstall</h2>
+  <pre tabindex="0"><code>shellm --uninstall</code></pre>
+  <p>Removes the program, the model and the lines it added to your shell.</p>
+</Doc>

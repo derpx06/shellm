@@ -1,0 +1,44 @@
+---
+// Two columns of real recorded answers, scrolling in opposite directions.
+import { answer, MARK } from "../lib/demos.js";
+const columns = [
+  ["what is using port 8080", "delete everything in build", "show free memory", "find python files", "show running docker containers", "extract backup.tar.gz", "show the kernel version", "list open ports"],
+  ["install htop", "undo my last commit but keep the changes", "compress the logs folder into logs.tar.gz", "update everything", "show my git log in one line each", "make app.py executable", "find files bigger than 100MB", "show the last 20 lines of logs/app.log"],
+].map(c => c.map(q => answer(q)));
+---
+<div class="wall">
+  <div class="view">
+    {columns.map((col, i) => <div class="col" data-dir={i ? "down" : "up"}>
+      {[false, true].map(copy => <div aria-hidden={copy ? "true" : undefined}>
+        {col.map(a => <figure>
+          <p class="ask"><em>$</em> shellm {a.q}</p>
+          {a.risk === "red" && <p class="red">{MARK.red} {a.why}</p>}
+          <p><em>$</em> {a.c}</p>
+        </figure>)}
+      </div>)}
+    </div>)}
+  </div>
+  <button type="button" class="stop" aria-pressed="false">Pause scrolling</button>
+</div>
+<style>
+  .view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; height: 620px; overflow: hidden; align-items: start;
+    background: radial-gradient(45% 38% at 28% 34%, #6d7cff2c, transparent 70%), radial-gradient(42% 36% at 76% 66%, #3fb6c220, transparent 70%);
+    mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  .col { animation: scroll 55s linear infinite; }
+  .col[data-dir="down"] { animation-direction: reverse; animation-duration: 65s; }
+  .view:hover .col, :global(body.paused) .col { animation-play-state: paused; }
+  @keyframes scroll { to { transform: translateY(-50%); } }
+  figure { margin-bottom: 20px; background: radial-gradient(260px at var(--x, -999px) var(--y, -999px), #ffffff14, transparent 100%), linear-gradient(160deg, #ffffff17, #ffffff05 42%, #ffffff0b); border: 1px solid #ffffff1a; box-shadow: inset 0 1px 0 #ffffff38, inset 0 -1px 0 #ffffff0f, inset 0 0 24px #ffffff08; border-radius: 22px; padding: 24px; font: 400 .8rem/1.8 var(--mono); overflow-wrap: anywhere; }
+  em { font-style: normal; color: var(--soft); }
+  .ask { color: var(--soft); margin-bottom: 8px; }
+  .stop { display: block; margin: 8px 0 0 auto; background: none; border: 0; color: var(--soft); font-size: .78rem; }
+  @media (max-width: 620px) { .view { grid-template-columns: minmax(0, 1fr); height: 420px; } .col[data-dir="down"] { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .stop { display: none; } }
+</style>
+<script>
+  const b = document.querySelector<HTMLButtonElement>(".wall .stop")!;
+  b.onclick = () => {
+    const on = document.body.classList.toggle("paused"); // stops every moving row on the page
+    b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Resume scrolling" : "Pause scrolling";
+  };
+</script>

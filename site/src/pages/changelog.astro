@@ -1,0 +1,20 @@
+---
+import Doc from "../layouts/Doc.astro";
+---
+<Doc title="Changelog" description="What changed in each shellm release.">
+  <h2 id="v050">0.5.0, a better model</h2>
+  <ul>
+    <li>New model (v19): more right answers on both hard and everyday requests, same size and speed.</li>
+    <li>On our 160 everyday requests it is right 86% of the time, up from 80%. On 1,000 hard requests it is 50%, up from 48%.</li>
+    <li>It is still a beta: about half of hard requests come out wrong, so check a command before you run it.</li>
+  </ul>
+  <h2 id="v040">0.4.0, first public beta</h2>
+  <ul>
+    <li>A new model, trained on everyday requests and checked commands.</li>
+    <li>One-line install with a resumable, checksummed model download.</li>
+    <li>Type the words and press Alt-E, or use the panel.</li>
+    <li>Marks for risky commands, and gaps where you did not name a file or host.</li>
+    <li>Package commands for Debian, Red Hat, Arch, Alpine and SUSE families.</li>
+  </ul>
+  <p>It is a beta: some answers are wrong. <a href="https://github.com/derpx06/shellm/issues">Report one</a> and it can be fixed in the next model.</p>
+</Doc>

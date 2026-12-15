@@ -1,0 +1,20 @@
+---
+const cmd = "curl -fsSL https://shellm.derpx06.com/install.sh | sh";
+---
+<div class="install glass">
+  <span aria-hidden="true">$</span><code>{cmd}</code>
+  <button type="button" data-copy={cmd} aria-label="Copy the install command">Copy</button><span class="sr" role="status" aria-live="polite"></span>
+</div>
+<style>
+  .install { display: flex; align-items: center; gap: 8px; max-width: 700px; padding: 12px 12px 12px 16px; border-radius: 18px; }
+  span { font-family: var(--mono); color: var(--soft); }
+  code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .8rem; }
+  button { flex: none; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: .8rem; min-width: 68px; }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach(b => b.onclick = async () => {
+    const say = b.nextElementSibling as HTMLElement;
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = "Copied"; say.textContent = "Copied to the clipboard"; } catch { b.textContent = "Select it"; say.textContent = "Could not copy, select the text instead"; }
+    setTimeout(() => { b.textContent = "Copy"; say.textContent = ""; }, 1600);
+  });
+</script>

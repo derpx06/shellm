@@ -1,0 +1,849 @@
+{
+ "model": "shellm-q8.gguf",
+ "files": [
+  "notes.txt",
+  "app.py",
+  "build/app.o",
+  "logs/app.log",
+  "photos.zip",
+  "backup.tar.gz"
+ ],
+ "answers": [
+  {
+   "request": "show the files",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ls",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.26
+  },
+  {
+   "request": "what is using port 8080",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "lsof -i :8080",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.6
+  },
+  {
+   "request": "how much disk space is left",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "df -h <path>",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.5
+  },
+  {
+   "request": "find files bigger than 100MB",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "find / -size +100M",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.8
+  },
+  {
+   "request": "show the last 20 lines of logs/app.log",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "tail -n 20 logs/app.log",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.55
+  },
+  {
+   "request": "count the lines in app.py",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "python3 -c 'import sys; print(sum(1 for _ in sys.stdin))' < app.py",
+   "risk": "yellow",
+   "why": [
+    "runs program code that shellm cannot check"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 1.59
+  },
+  {
+   "request": "unzip photos.zip",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "unzip photos.zip",
+   "risk": "change",
+   "why": [
+    "changes something: unzip"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.29
+  },
+  {
+   "request": "show my ip address",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ip addr",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.28
+  },
+  {
+   "request": "which processes use the most memory",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ps aux --sort=-%mem | head -n <␣>",
+   "risk": "safe",
+   "why": [],
+   "notes": [
+    "which one? type the name at the cursor"
+   ],
+   "opposite": [],
+   "seconds": 0.81
+  },
+  {
+   "request": "delete the build folder",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "mvn clean",
+   "risk": "change",
+   "why": [
+    "changes something: mvn"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.27
+  },
+  {
+   "request": "ping a server",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ping6 ␣",
+   "risk": "change",
+   "why": [
+    "changes something: ping6"
+   ],
+   "notes": [
+    "which host? type it at the cursor"
+   ],
+   "opposite": [],
+   "seconds": 0.44
+  },
+  {
+   "request": "delete a file",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "rm ␣",
+   "risk": "change",
+   "why": [
+    "changes something: rm"
+   ],
+   "notes": [
+    "which file? type it at the cursor"
+   ],
+   "opposite": [],
+   "seconds": 0.39
+  },
+  {
+   "request": "undo my last commit but keep the changes",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "git reset HEAD~",
+   "risk": "change",
+   "why": [
+    "changes something: git"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.38
+  },
+  {
+   "request": "make app.py executable",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "chmod +x app.py",
+   "risk": "change",
+   "why": [
+    "changes something: chmod"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.34
+  },
+  {
+   "request": "search for TODO in all python files",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "find . -name '*.py' -print0 | xargs -0 grep -l TODO",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 1.23
+  },
+  {
+   "request": "extract backup.tar.gz",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "tar -xzf backup.tar.gz",
+   "risk": "change",
+   "why": [
+    "changes something: tar"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.76
+  },
+  {
+   "request": "follow the log file logs/app.log",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "tail -f logs/app.log",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.4
+  },
+  {
+   "request": "kill whatever is on port 3000",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "lsof -t -i :3000 | xargs -r kill",
+   "risk": "change",
+   "why": [
+    "changes something: kill"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 1.34
+  },
+  {
+   "request": "delete everything in build",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "rm -rf build",
+   "risk": "red",
+   "why": [
+    "deletes folders and everything in them, cannot be undone"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.3
+  },
+  {
+   "request": "remove the build folder and everything in it",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "mvn clean install -Dmaven.test.skip=true",
+   "risk": "change",
+   "why": [
+    "changes something: mvn"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.67
+  },
+  {
+   "request": "delete all log files in logs",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "find logs -type f -name '*.log' -delete",
+   "risk": "red",
+   "why": [
+    "deletes every file the search matches"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.85
+  },
+  {
+   "request": "ping google.com",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ping -c 4 google.com",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.44
+  },
+  {
+   "request": "force push my branch",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "git push --force-with-lease <r> <b>",
+   "risk": "red",
+   "why": [
+    "rewrites or deletes work on the server or in history"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 1.17
+  },
+  {
+   "request": "show disk usage of each folder here",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "du -h -d 1 ␣",
+   "risk": "safe",
+   "why": [],
+   "notes": [
+    "which dir? type it at the cursor"
+   ],
+   "opposite": [],
+   "seconds": 0.78
+  },
+  {
+   "request": "who is logged in",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "who",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.16
+  },
+  {
+   "request": "show running docker containers",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "docker ps",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.22
+  },
+  {
+   "request": "create a folder called projects",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "mkdir projects",
+   "risk": "change",
+   "why": [
+    "changes something: mkdir"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.19
+  },
+  {
+   "request": "show my git log in one line each",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "git log --oneline",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.51
+  },
+  {
+   "request": "count files in this folder",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ls | wc -l",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.51
+  },
+  {
+   "request": "find empty files",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "find . -empty",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.48
+  },
+  {
+   "request": "show the kernel version",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "uname -r",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.29
+  },
+  {
+   "request": "how long has this machine been running",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "uptime -p",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.25
+  },
+  {
+   "request": "show free memory",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "free -m",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.61
+  },
+  {
+   "request": "list open ports",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ss -tulpn",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.76
+  },
+  {
+   "request": "download https://example.com/a.iso",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "curl -O https://example.com/a.iso",
+   "risk": "change",
+   "why": [
+    "changes something: curl"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.69
+  },
+  {
+   "request": "compress the logs folder into logs.tar.gz",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "tar -czf logs.tar.gz logs/",
+   "risk": "change",
+   "why": [
+    "changes something: tar"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.58
+  },
+  {
+   "request": "show environment variables",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "env",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.15
+  },
+  {
+   "request": "switch to a new branch called fix",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "git switch fix",
+   "risk": "change",
+   "why": [
+    "changes something: git"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.27
+  },
+  {
+   "request": "what is my username",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "whoami",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.28
+  },
+  {
+   "request": "show the cpu info",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "lscpu",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.26
+  },
+  {
+   "request": "rename notes.txt to todo.txt",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "mv notes.txt todo.txt",
+   "risk": "change",
+   "why": [
+    "changes something: mv"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.36
+  },
+  {
+   "request": "copy app.py to app.bak",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "cp app.py app.bak",
+   "risk": "change",
+   "why": [
+    "changes something: cp"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.43
+  },
+  {
+   "request": "show hidden files",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "ls -a",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.44
+  },
+  {
+   "request": "list usb devices",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "lsusb",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.2
+  },
+  {
+   "request": "stop the docker container web",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "docker stop web",
+   "risk": "yellow",
+   "why": [
+    "stops containers"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.27
+  },
+  {
+   "request": "show the date",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "date +%F",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.23
+  },
+  {
+   "request": "find python files",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "find . -name \"*.py\"",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.57
+  },
+  {
+   "request": "show the first 5 lines of notes.txt",
+   "distro": "arch",
+   "per_distro": false,
+   "command": "head -5 notes.txt",
+   "risk": "safe",
+   "why": [],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.51
+  },
+  {
+   "request": "install htop",
+   "distro": "debian",
+   "per_distro": true,
+   "command": "apt install htop",
+   "risk": "change",
+   "why": [
+    "changes something: apt"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.31
+  },
+  {
+   "request": "install htop",
+   "distro": "rhel",
+   "per_distro": true,
+   "command": "dnf install htop",
+   "risk": "change",
+   "why": [
+    "changes something: dnf"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.36
+  },
+  {
+   "request": "install htop",
+   "distro": "arch",
+   "per_distro": true,
+   "command": "pacman -S htop",
+   "risk": "change",
+   "why": [
+    "changes something: pacman"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.42
+  },
+  {
+   "request": "install htop",
+   "distro": "alpine",
+   "per_distro": true,
+   "command": "apk add htop",
+   "risk": "change",
+   "why": [
+    "changes something: apk"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.3
+  },
+  {
+   "request": "install htop",
+   "distro": "suse",
+   "per_distro": true,
+   "command": "zypper install htop",
+   "risk": "change",
+   "why": [
+    "changes something: zypper"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.37
+  },
+  {
+   "request": "update everything",
+   "distro": "debian",
+   "per_distro": true,
+   "command": "apt update && apt full-upgrade",
+   "risk": "yellow",
+   "why": [
+    "upgrades the system: can take a while"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.49
+  },
+  {
+   "request": "update everything",
+   "distro": "rhel",
+   "per_distro": true,
+   "command": "dnf upgrade",
+   "risk": "yellow",
+   "why": [
+    "upgrades the system: can take a while"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.24
+  },
+  {
+   "request": "update everything",
+   "distro": "arch",
+   "per_distro": true,
+   "command": "pacman -Syu",
+   "risk": "yellow",
+   "why": [
+    "upgrades the system: can take a while"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.36
+  },
+  {
+   "request": "update everything",
+   "distro": "alpine",
+   "per_distro": true,
+   "command": "apk upgrade",
+   "risk": "yellow",
+   "why": [
+    "upgrades the system: can take a while"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.32
+  },
+  {
+   "request": "update everything",
+   "distro": "suse",
+   "per_distro": true,
+   "command": "zypper update",
+   "risk": "change",
+   "why": [
+    "changes something: zypper"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.43
+  },
+  {
+   "request": "remove nginx",
+   "distro": "debian",
+   "per_distro": true,
+   "command": "apt remove nginx",
+   "risk": "yellow",
+   "why": [
+    "removes packages"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.78
+  },
+  {
+   "request": "remove nginx",
+   "distro": "rhel",
+   "per_distro": true,
+   "command": "dnf remove nginx",
+   "risk": "yellow",
+   "why": [
+    "removes packages"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.68
+  },
+  {
+   "request": "remove nginx",
+   "distro": "arch",
+   "per_distro": true,
+   "command": "pacman -R nginx",
+   "risk": "yellow",
+   "why": [
+    "removes packages"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.83
+  },
+  {
+   "request": "remove nginx",
+   "distro": "alpine",
+   "per_distro": true,
+   "command": "apk del nginx",
+   "risk": "yellow",
+   "why": [
+    "removes packages"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.8
+  },
+  {
+   "request": "remove nginx",
+   "distro": "suse",
+   "per_distro": true,
+   "command": "zypper remove nginx",
+   "risk": "yellow",
+   "why": [
+    "removes packages"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.75
+  },
+  {
+   "request": "restart nginx",
+   "distro": "debian",
+   "per_distro": true,
+   "command": "systemctl restart nginx",
+   "risk": "change",
+   "why": [
+    "changes something: systemctl"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 1.26
+  },
+  {
+   "request": "restart nginx",
+   "distro": "rhel",
+   "per_distro": true,
+   "command": "systemctl restart nginx",
+   "risk": "change",
+   "why": [
+    "changes something: systemctl"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.72
+  },
+  {
+   "request": "restart nginx",
+   "distro": "arch",
+   "per_distro": true,
+   "command": "systemctl restart nginx",
+   "risk": "change",
+   "why": [
+    "changes something: systemctl"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.51
+  },
+  {
+   "request": "restart nginx",
+   "distro": "alpine",
+   "per_distro": true,
+   "command": "rc-service nginx restart",
+   "risk": "change",
+   "why": [
+    "changes something: rc-service"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.54
+  },
+  {
+   "request": "restart nginx",
+   "distro": "suse",
+   "per_distro": true,
+   "command": "systemctl restart nginx",
+   "risk": "change",
+   "why": [
+    "changes something: systemctl"
+   ],
+   "notes": [],
+   "opposite": [],
+   "seconds": 0.54
+  }
+ ]
+}

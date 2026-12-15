@@ -1,0 +1,101 @@
+---
+import Base from "../layouts/Base.astro";
+import Install from "../components/Install.astro";
+import Wall from "../components/Wall.astro";
+import Morph from "../components/Morph.astro";
+import Jobs from "../components/Jobs.astro";
+import { answer, MARK } from "../lib/demos.js";
+
+const marks = [
+  [answer("delete everything in build"), "can destroy data"],
+  [answer("update everything"), "know this first"],
+  [answer("make app.py executable"), "changes something"],
+  [answer("show hidden files"), "only looks"],
+];
+const supported = ["Debian", "Ubuntu", "Fedora", "RHEL", "Arch", "Manjaro", "Alpine", "openSUSE", "Linux Mint", "Kali", "WSL"];
+const soon = ["macOS", "Native Windows", "Void", "Gentoo", "NixOS"];
+const faq = [
+  ["Can it be wrong?", "Yes. It is a beta with a very small model. Read every command before you press Enter."],
+  ["Does it run anything by itself?", "Never. It only puts text on your prompt."],
+  ["Does it need the internet?", "Only to install. After that it works offline."],
+  ["Is anything I type sent anywhere?", "No. Your words stay on your computer."],
+  ["What if I don't name the file?", "It leaves a gap in the command for you to fill in."],
+  ["Will it slow my computer down?", "The model loads when you first ask, and leaves memory again when you stop using it or your computer needs it."],
+  ["Do I need an account or an API key?", "No. It is free and open source."],
+  ["Does it work on macOS or Windows?", "On Windows, inside WSL. macOS and native Windows are not supported yet."],
+  ["I got a wrong answer. What now?", "Report it on GitHub. It helps make the next model better."],
+  ["How do I remove it?", "Run shellm --uninstall."],
+];
+---
+<Base title="shellm: your shell, fluent in plain English" description="Describe what you want and the Linux command appears on your prompt. A small model on your own machine, offline.">
+  <section class="wrap hero">
+    <div>
+      <h1>Your shell, fluent <span>in plain English.</span></h1>
+      <p class="lead">Small, fast and completely offline.</p>
+      <div class="get"><Install /></div>
+    </div>
+    <Wall />
+  </section>
+
+  <section class="wrap systems" aria-label="Supported systems">
+    <h2>Works today</h2>
+    <ul>{supported.map(n => <li class="glass">{n}</li>)}</ul>
+    <h2>Coming soon</h2>
+    <ul class="soon">{soon.map(n => <li>{n}</li>)}</ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>Things <span>you can ask.</span></h2>
+    <p class="sub">Real answers from shellm. Tap a command to copy it.</p>
+    <Jobs />
+  </section>
+
+  <section class="wrap block">
+    <h2>Say it. <span>It's on your prompt.</span></h2>
+    <p class="sub">Type in simple words. Nothing runs until you press Enter.</p>
+    <Morph />
+  </section>
+
+  <section class="wrap block">
+    <h2>Read it <span>before you run it.</span></h2>
+    <p class="sub">shellm can be wrong. It warns you about risky commands.</p>
+    <ul class="panel glass">
+      {marks.map(([a, label]) => <li><code>{a.c}</code><span class={a.risk || "safe"}>{MARK[a.risk] && `${MARK[a.risk]} `}{label}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap block" id="questions">
+    <h2>Questions</h2>
+    <div class="faq glass">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </section>
+
+  <section class="wrap block finale" id="install">
+    <h2>Get shellm <span>in one line.</span></h2>
+    <Install />
+  </section>
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; align-items: center; padding-top: 72px; }
+  h1 { font-size: clamp(2.8rem, 5.4vw, 4.8rem); line-height: 1.02; letter-spacing: -.05em; }
+  .lead { font-size: 1.2rem; color: var(--soft); margin-top: 28px; }
+  .get { margin-top: 44px; }
+  .systems, .block { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .systems { margin-top: 160px; }
+  .systems h2 { font-size: .9rem; letter-spacing: 0; color: var(--soft); margin-bottom: 20px; }
+  .systems ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 760px; margin-bottom: 48px; }
+  .systems li { border-radius: 99px; padding: 8px 18px; font-size: .9rem; }
+  .systems .soon { margin-bottom: 0; } .soon li { border: 1px dashed; border-color: var(--line-2); color: var(--soft); }
+  .block { padding-top: 200px; }
+  .block > :global(:not(h2)) { width: 100%; margin-top: 64px; }
+  .block > :global(.sub) { max-width: 46ch; margin-top: 24px; color: var(--soft); font-size: 1.1rem; text-wrap: balance; }
+  .panel { max-width: 680px; list-style: none; text-align: left; padding: 4px 28px; border-radius: 24px; }
+  .panel li:last-child, .faq details:last-child { border-bottom: 0; }
+  .panel li { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .faq { max-width: 680px; text-align: left; padding: 0 28px; border-radius: 24px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; padding: 24px 0; font-size: 1.05rem; }
+  summary::-webkit-details-marker { display: none; } summary::after { content: "+"; color: var(--soft); } details[open] summary::after { content: "−"; }
+  details p { color: var(--soft); padding-bottom: 24px; }
+  .finale > :global(.install) { max-width: 600px; text-align: left; }
+  @media (max-width: 1199px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 56px; padding-top: 56px; } .systems { margin-top: 112px; } .block { padding-top: 128px; } .block > :global(:not(h2)) { margin-top: 40px; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import Doc from "../layouts/Doc.astro";
+const toc = [["model", "The model"], ["data", "The data"], ["gates", "Checking the data"], ["exam", "Testing"], ["failed", "What did not work"], ["tool", "Around the model"]];
+---
+<Doc title="How it was built" description="How a half-billion-parameter model was taught to write one Linux command: data, checks, testing and what failed." intro="A very small model, one narrow job, and a lot of checking of the data." {toc}>
+  <h2 id="model">The model</h2>
+  <p>shellm is Qwen2.5-Coder-0.5B-Instruct, fine-tuned to answer one request with one command and nothing else, then converted to a single 531 MB file that llama.cpp runs on a processor. It was trained on free cloud GPUs and a laptop.</p>
+
+  <h2 id="data">The data</h2>
+  <p>The released model learned from about 180,000 request and command pairs. One rule shaped them: language models may write how people ask, and may judge, but the commands come from real sources or checked templates.</p>
+  <ul>
+    <li>Command forms for some 2,500 everyday skills, with values filled in by code.</li>
+    <li>Examples from tldr-pages that actually ran.</li>
+    <li>Pipelines composed and run on test files.</li>
+    <li>Real pairs from NL2Bash and NL2SH-ALFA that passed a strict review.</li>
+  </ul>
+
+  <h2 id="gates">Checking the data</h2>
+  <ul>
+    <li>Commands that run do so only in throwaway containers with no network, a read-only system and dropped privileges.</li>
+    <li>Flags and programs are checked inside images of each distro.</li>
+    <li>Reviewers get deliberately wrong rows mixed in. A reviewer who misses them is not trusted.</li>
+    <li>Rejected rows are set aside with a reason, never silently deleted.</li>
+  </ul>
+
+  <h2 id="exam">Testing</h2>
+  <p>The test questions were written and frozen before any training row for that round was built, then kept out of training. Each skill sits on one side only, so tuning on the practice half cannot leak into the final half. An answer counts if it matches, gives the same output on test files, or is accepted by two blind judges.</p>
+
+  <h2 id="failed">What did not work</h2>
+  <ul>
+    <li>More rows of the same kind. The model memorised them instead of getting better.</li>
+    <li>Averaging checkpoints. It looked like a win until it was measured on cleaner questions.</li>
+    <li>Small test sets. They produced gains that were not real.</li>
+    <li>Judging progress by training loss. It pointed the wrong way more than once.</li>
+  </ul>
+  <p>The mistakes that remain are mostly choices: the wrong program, a dropped qualifier, a value copied badly. That is why the marks exist, and why you read before you press Enter.</p>
+
+  <h2 id="tool">Around the model</h2>
+  <p>The model cannot see your computer, so shellm checks its answer: the syntax, whether the program exists, whether the flags are in its manual, and whether a file name was invented. It never runs anything.</p>
+</Doc>

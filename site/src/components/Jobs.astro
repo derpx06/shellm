@@ -1,0 +1,62 @@
+---
+// One slow row of things people ask, with real recorded answers. Click a command to copy it.
+import { answer } from "../lib/demos.js";
+const icons = {
+  Files: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5",
+  Network: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c2.500 2.500 3.500 5.500 3.500 9s-1 6.500-3.500 9c-2.500-2.500-3.500-5.500-3.500-9S9.500 5.500 12 3",
+  Apps: "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9",
+  Git: "M6 8.500v7M18 8.500c0 5-12 3-12 7M6 8.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5M18 8.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5M6 20.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5",
+  Docker: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  Zip: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 4h18v4H3zM10 12h4",
+};
+const jobs = [
+  ["Files", "find files bigger than 100MB"],
+  ["Network", "what is using port 8080"],
+  ["Apps", "install htop"],
+  ["Git", "undo my last commit but keep the changes"],
+  ["Docker", "show running docker containers"],
+  ["Zip", "compress the logs folder into logs.tar.gz"],
+].map(([title, q]) => ({ title, ...answer(q) }));
+---
+<div class="jobs">
+  <div class="view">
+    <div class="track">
+      {[false, true].map(copy => <div aria-hidden={copy ? "true" : undefined} class:list={[{ again: copy }]}>
+        {jobs.map(j => <article class="glass">
+          <p class="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[j.title]} /></svg>{j.title}</p>
+          <p class="ask">{j.q}</p>
+          <button type="button" data-cmd={j.c} aria-label={`Copy command: ${j.c}`} tabindex={copy ? -1 : undefined}><code>{j.c}</code><span aria-live="polite">Copy</span></button>
+        </article>)}
+      </div>)}
+    </div>
+  </div>
+  <p class="key"><kbd>Alt</kbd><kbd>E</kbd> Or type it on your prompt and press these.</p>
+</div>
+<style>
+  .view { overflow: hidden; padding-block: 6px; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .track { display: flex; width: max-content; animation: slide 45s linear infinite; }
+  .track > div { display: flex; gap: 20px; padding-right: 20px; }
+  .view:hover .track, :global(body.paused) .track { animation-play-state: paused; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  article { display: flex; flex-direction: column; width: 320px; padding: 26px 26px 20px; border-radius: 24px; text-align: left; -webkit-backdrop-filter: none; backdrop-filter: none; transition: border-color .25s; }
+  article:hover { border-color: #ffffff40; }
+  .title { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
+  svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
+  .ask { color: var(--soft); font-size: .88rem; margin-block: 20px 22px; min-height: 3.3em; }
+  button { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; min-height: 58px; padding: 14px 0 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
+  code { font-size: .8rem; overflow-wrap: anywhere; min-width: 0; }
+  button span { flex: none; font-size: .74rem; color: var(--soft); transition: color .2s; } button:hover span { color: var(--ink); }
+  .key { margin-top: 36px; color: var(--soft); font-size: .9rem; }
+  kbd { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 8px; font: 500 .78rem var(--mono); color: var(--ink); background: linear-gradient(#ffffff1c, #ffffff08); border: 1px solid #ffffff1f; box-shadow: 0 2px 0 #00000080; }
+  /* keyboard users and people who turn motion off get a row they can scroll */
+  .view:has(:focus-visible) { overflow-x: auto; mask-image: none; } .view:has(:focus-visible) .track { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .view { overflow-x: auto; mask-image: none; } .again { display: none !important; } }
+  @media (max-width: 620px) { article { width: 264px; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-cmd]").forEach(b => (b.onclick = async () => {
+    const t = b.querySelector("span")!;
+    try { await navigator.clipboard.writeText(b.dataset.cmd!); t.textContent = "Copied"; } catch { t.textContent = "Select it"; }
+    setTimeout(() => (t.textContent = "Copy"), 1600);
+  }));
+</script>
