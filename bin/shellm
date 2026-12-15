@@ -1,0 +1,4 @@
+#!/bin/bash
+# source checkout launcher; installed copies use the venv's own `shellm`
+R="$(dirname "$(readlink -f "$0")")/.."
+PYTHONPATH="$R" exec "$R/.venv-shellm/bin/python" -m shellm "$@"
