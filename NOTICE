@@ -1,0 +1,14 @@
+shellm model and tool: third-party material
+
+Base model: Qwen2.5-Coder-0.5B-Instruct, (c) Alibaba Cloud / Qwen team, Apache License 2.0
+  https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct   https://www.apache.org/licenses/LICENSE-2.0
+  Modified: fine-tuned on shell-command data, over several rounds (including weight averaging), converted to GGUF and quantised.
+
+Training data includes material from:
+  tldr-pages, (c) the tldr-pages contributors, CC BY 4.0  https://github.com/tldr-pages/tldr
+    https://creativecommons.org/licenses/by/4.0/   Modified: placeholders filled with example values, new phrasings.
+  NL2Bash data, (c) the NL2Bash authors, MIT  https://github.com/TellinaTool/nl2bash
+  NL2SH-ALFA training split, MIT  https://huggingface.co/datasets/westenfelder/NL2SH-ALFA
+Other rows were generated for this project.
+
+Runtime: llama.cpp (MIT) through llama-cpp-python (MIT).
