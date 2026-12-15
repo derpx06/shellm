@@ -1,0 +1,14 @@
+#!/bin/sh
+# One self-contained file to hand to someone: dist/shellm-VERSION-linux.tar (program + model + installer) and its checksum.
+#   sh scripts/make_release.sh          then, on any Linux:  tar -xf shellm-*.tar && sh shellm-*/install.sh
+set -eu
+R="$(cd "$(dirname "$0")/.." && pwd)"; cd "$R"
+V=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' shellm/__init__.py); N="shellm-$V"
+(cd outputs/gguf && awk '{print $1"  "$2}' "$R/shellm/model.sha256" | sha256sum -c --quiet) || { echo "model files do not match shellm/model.sha256" >&2; exit 1; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/$N/model" "$tmp/$N/shellm" dist
+cp install.sh pyproject.toml NOTICE LICENSE "$tmp/$N/"; cp shellm/README.md "$tmp/$N/README.md"; cp shellm/README.md "$tmp/$N/shellm/"
+cp shellm/*.py shellm/flagcards.json shellm/model.sha256 "$tmp/$N/shellm/"
+cp outputs/gguf/shellm-q8.gguf "$tmp/$N/model/"  # the smaller copy is made on the machine that needs it
+tar -C "$tmp" -cf "dist/$N-linux.tar" "$N"
+(cd dist && sha256sum "$N-linux.tar" > "$N-linux.tar.sha256"); ls -lh dist
