@@ -1,0 +1,9 @@
+# the installer downloads the tag archive: keep it to the program
+data export-ignore
+docs export-ignore
+site export-ignore
+scripts export-ignore
+train export-ignore
+sandbox export-ignore
+gcp export-ignore
+kaggle_job* export-ignore
