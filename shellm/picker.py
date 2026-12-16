@@ -50,7 +50,7 @@ def pick(items, details=None, editable=False):
     out = lambda s: os.write(fd, s.encode())
     try:
         termios.tcflush(fd, termios.TCIFLUSH)  # an Enter typed while waiting must not choose for you
-        out("\n")
+        out("\n"); queued = []  # keys that arrived together (arrow then Enter over a slow link)
         while True:
             width = width_of(fd); lines = []
             for j, (value, note) in enumerate(items):
@@ -62,7 +62,8 @@ def pick(items, details=None, editable=False):
             if details: lines += [detail_line(d, width) for d in details(items[i][0])[:5]]
             lines.append(paint("2", clean(" up/down choose   enter put on prompt   " + ("e change words   " if editable else "") + "esc leave")[:width]))
             out("\r\x1b[J" + "\r\n".join(lines))
-            k = read_key(fd)
+            if not queued: k = read_key(fd); queued = re.findall(rb"\x1b[\[O][0-9;]*[@-~]|.", k, re.S) or [k]
+            k = queued.pop(0)
             out(f"\x1b[{len(lines) - 1}A" if len(lines) > 1 else "")
             if k in (b"\x1b[A", b"\x1bOA", b"k"): i = (i - 1) % len(items)
             elif k in (b"\x1b[B", b"\x1bOB", b"j", b"\t"): i = (i + 1) % len(items)

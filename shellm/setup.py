@@ -47,13 +47,19 @@ class Screen(Plain):
     interactive = True
 
     def __enter__(self):
-        self.fd = os.open("/dev/tty", os.O_RDWR); self.old = picker.raw(self.fd); self.last = None; self.t = 0; self.brief = {}; self.bar = ""; self.notes = []
+        self.fd = os.open("/dev/tty", os.O_RDWR); self.old = self.cbreak(); self.last = None; self.t = 0; self.brief = {}; self.bar = ""; self.notes = []
         self.frame = 0; self.paused = False; self.alive = True; self.lock = threading.RLock()
         if picker.COLOR and not os.environ.get("SHELLM_NO_ANIM"): self.ticker = threading.Thread(target=self.tick, daemon=True); self.ticker.start()
         else: self.frame = 99  # no colour or no motion wanted: the finished picture, standing still
         self.w("\x1b[?1049h\x1b[?25l")
-        signal.signal(signal.SIGWINCH, lambda *a: self.redraw()); signal.signal(signal.SIGTERM, self.interrupt)
+        signal.signal(signal.SIGWINCH, lambda *a: self.redraw()); signal.signal(signal.SIGTSTP, signal.SIG_IGN)
+        for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT): signal.signal(s, self.interrupt)
         return self
+
+    def cbreak(self):
+        """No echo, one key at a time, but Ctrl-C stays a real interrupt: it must work while a download hangs."""
+        old = picker.raw(self.fd); a = termios.tcgetattr(self.fd); a[3] |= termios.ISIG; termios.tcsetattr(self.fd, termios.TCSADRAIN, a)
+        return old
 
     def tick(self):
         """About 10 pictures a second: the logo wave, the spinner. Stops while a line is being typed."""
@@ -65,13 +71,13 @@ class Screen(Plain):
     def __exit__(self, *a):
         self.alive = False
         if getattr(self, "ticker", None): self.ticker.join(1)
-        signal.signal(signal.SIGWINCH, signal.SIG_DFL); signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        for s in (signal.SIGWINCH, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGTSTP): signal.signal(s, signal.SIG_DFL)
         self.w("\x1b[?25h\x1b[?1049l"); termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old); os.close(self.fd)
 
     def interrupt(self, *a): raise KeyboardInterrupt
     def w(self, s): os.write(self.fd, s.encode())
     def size(self):
-        try: c = os.get_terminal_size(self.fd); return max(40, c.columns), max(12, c.lines)
+        try: c = os.get_terminal_size(self.fd); return max(40, c.columns), max(8, c.lines)
         except OSError: return 80, 24
 
     def page(self, step, title, rows, keys=""):
@@ -81,7 +87,8 @@ class Screen(Plain):
     def keep(self, rows): self.notes = rows
 
     def redraw(self):
-        with self.lock: self._draw()
+        with self.lock:
+            if not self.paused: self._draw()  # a line is being typed: drawing would wipe it
 
     def _draw(self):
         if not self.last: return
@@ -89,12 +96,14 @@ class Screen(Plain):
         tick, dot, ring, rule = ("✓", "●", "○", "─") if UTF8 else ("v", "*", "o", "-")
         out = [""]
         f = self.frame; wave = lambda i, j, t: P(f"1;38;5;{WAVE[(j // 2 + i + f // 2) % len(WAVE)]}", t)
-        if lines >= 30:
+        if lines < 18: pass  # very small window: only the current step and the frame
+        elif lines >= 30:
             for i, l in enumerate(LOGO):  # the logo draws itself one line per picture, then a colour wave runs along it
                 out.append("  " + ("".join(wave(i, j, ch) if ch != " " else " " for j, ch in enumerate(l)) if i < f else ""))
             out += ["  " + (P("2", "plain words in, one Linux command out. Nothing is ever run for you.") if f > len(LOGO) else ""), ""]
         else: out += ["  " + "".join(wave(0, j, ch) for j, ch in enumerate("shellm")) + P("2", "   plain words in, one Linux command out"), ""]
         for n in range(1, 5):
+            if lines < 18 and n != step: continue
             if n < step: out.append(f"  {P('1;32', tick)}  {P('32', NAMES[n].ljust(16))}{P('2', self.brief.get(n, '')[:width - 20])}")
             elif n == step:
                 asking = "yes" in keys or "accept" in keys  # waiting for the person, not working
@@ -103,7 +112,7 @@ class Screen(Plain):
         out.append("")
         inner = width - 4
         body = [l for r in self.notes + ([""] if self.notes and rows else []) + rows for l in wrap(r, inner)] + (["", self.bar] if self.bar else [])
-        room = lines - 2 - len(out) - 2
+        room = max(2, lines - len(out) - 3)
         if len(body) > room: body = [P("2", "...")] + body[-(room - 1):]  # too tall: keep the newest lines (the question)
         out += ["  " + l for l in card(body, width, P)]; self.used = len(out)
         self.w("\x1b[H" + "\x1b[K\r\n".join(out) + "\x1b[K\x1b[J" + f"\x1b[{lines};1H  " + P("2", keys[:cols - 4]))
@@ -136,13 +145,13 @@ class Screen(Plain):
         from .tui import edit
         step, title, rows, _ = self.last
         self.page(step, title, rows, "enter accept   empty line: finish")
-        self.paused = True; self.w("\x1b[?25h"); cols, lines = self.size(); self.w(f"\x1b[{min(self.used + 1, lines - 1)};1H" + picker.paint("1;38;5;45", ("  ❯ " if UTF8 else "  > ") + question))
+        with self.lock: self.paused = True
+        self.w("\x1b[?25h"); cols, lines = self.size(); self.w(f"\x1b[{min(self.used + 1, lines - 1)};1H" + picker.paint("1;38;5;45", ("  ❯ " if UTF8 else "  > ") + question))
         termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old)  # edit() sets raw mode itself
         try: return edit(self.fd, default)
-        finally: picker.raw(self.fd); self.w("\x1b[?25l"); self.paused = False
+        finally: self.cbreak(); self.w("\x1b[?25l"); self.paused = False
 
     def progress(self, kind, done, total):
-        if select.select([self.fd], [], [], 0)[0] and b"\x03" in os.read(self.fd, 64): raise KeyboardInterrupt  # Ctrl-C is a plain byte in raw mode
         if time.time() - self.t < 0.1 and done != total: return  # at most 10 redraws a second
         self.t = time.time(); cols, _ = self.size()
         self.bar = progress_text(kind, done, total, min(cols - 4, 76) - 6); self.redraw()
@@ -299,11 +308,12 @@ def try_it(ui):
         words = ui.line("you: ")
         if not words: ui.done(4, "skipped" if first else "tried it"); return True
         ui.page(4, "Try it", rows + ["", ("info", f"thinking about: {words}")], "")
-        r = answer(words)
+        try: r = answer(words)
+        except Exception as e: rows += ["", ("note", f"could not answer: {e or type(e).__name__}")]; continue  # e.g. not enough memory right now
         if not r["command"]: rows += ["", ("note", f"{words}: no command came out; try other words")]; continue
         command = ground(r["command"], words)[0]
         first = False; rows = ["Another? Enter on an empty line finishes.", "", ("question", f"you: {words}"), ("cmd", "$ " + command.replace(GAP, "____"))]
-        rows += [("note", picker.clean(w).strip()) for w in warnings(plain(command), r["warnings"], words)]
+        rows += [("note", picker.clean(re.sub(r"\x1b\[[0-9;]*m", "", w)).strip()) for w in warnings(plain(command), r["warnings"], words)]
 
 
 def has_tty():
@@ -312,6 +322,13 @@ def has_tty():
 
 
 def run(argv):
+    rest = list(argv)
+    while rest:  # anything unknown must not start a setup that may edit startup files
+        a = rest.pop(0)
+        if a in ("--model-dir", "--model-url") and rest: rest.pop(0)
+        elif a not in ("--yes", "-y"):
+            print("usage: shellm --setup [--yes] [--model-dir DIR] [--model-url URL]", file=sys.stdout if a in ("--help", "-h") else sys.stderr)
+            return 0 if a in ("--help", "-h") else 2
     yes = "--yes" in argv or "-y" in argv
     arg = lambda name: argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else None
     tty = not yes and sys.stdin.isatty() and os.environ.get("TERM", "dumb") != "dumb" and has_tty()

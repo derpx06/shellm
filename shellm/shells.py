@@ -147,6 +147,7 @@ def block(shell, program):
 
 def install_rc(shell, program):
     """Add (or refresh) one marked block; the first change keeps a backup. Symlinked dotfiles are written through."""
+    if shell not in INIT: raise ValueError(f"unknown shell {shell}")
     path = rc_file(shell); os.makedirs(os.path.dirname(path), exist_ok=True)
     if shell == "bash": hook_login_shell()
     cur = open(path, errors="surrogateescape").read() if os.path.exists(path) else ""

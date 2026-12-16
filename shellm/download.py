@@ -1,6 +1,6 @@
 """Getting the model file: download (resumes, retries, tries each mirror) or copy from a folder, then a checksum check,
 and only then the final name. Standard library only; https_proxy / HTTPS_PROXY are honoured by urllib."""
-import errno, hashlib, os, shutil, time, urllib.error, urllib.parse, urllib.request
+import errno, http.client, hashlib, os, shutil, time, urllib.error, urllib.parse, urllib.request
 
 CHUNK = 1 << 16
 SPARE_MB = 50  # keep this much disk free after the download
@@ -59,6 +59,7 @@ def fetch(sources, dest, want, progress=None, tries=5, timeout=30, wait=2.0):
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
     if os.path.exists(dest) and sha256(dest, progress) == want: return dest
     part, problems = dest + ".part", []
+    if os.path.exists(part) and sha256(part, progress) == want: os.replace(part, dest); return dest  # stopped during the last check: already whole
     for src in sources:
         web = urllib.parse.urlparse(src).scheme in ("http", "https")
         for attempt in range(tries if web else 1):
@@ -75,7 +76,7 @@ def fetch(sources, dest, want, progress=None, tries=5, timeout=30, wait=2.0):
                 if e.code == 416 and os.path.exists(part): os.remove(part); continue  # our .part is longer than the file: restart
                 problems.append(f"{where(src)}: the server said {e.code} {e.reason}")
                 if e.code < 500 and e.code != 429: break  # missing or forbidden: try the next mirror
-            except OSError as e:  # URLError, timeouts, resets and local file problems are all OSError
+            except (OSError, http.client.HTTPException) as e:  # URLError, timeouts, resets and local file problems are all OSError
                 if e.errno == errno.ENOSPC: raise Failed(f"the disk filled up while saving {dest}") from None
                 reason = getattr(e, "reason", None) or e
                 problems.append(f"{where(src)}: {reason}")

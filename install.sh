@@ -62,10 +62,14 @@ FREE_MB=$(df -Pk "$APP" | awk 'NR==2 {print int($4/1024)}')
 # 2. program (prebuilt runtime only: nothing is compiled)
 echo "shellm: installing the program into $APP"
 [ -x "$APP/venv/bin/shellm" ] && "$APP/venv/bin/shellm" --stop >/dev/null 2>&1 || true
-"$PY" -m venv --clear "$APP/venv"   # fresh each time, so a system Python upgrade is repaired by re-running
-PIP="$APP/venv/bin/pip"; "$PIP" install -q --disable-pip-version-check --upgrade pip
-"$PIP" install -q --only-binary=:all: --extra-index-url "$WHEELS" llama-cpp-python || die "could not download the model runtime"
-"$PIP" install -q --no-deps --force-reinstall "$SRC" || die "could not install shellm"
+# the program that works now is set aside, and put back if this upgrade fails (no network, say)
+rm -rf "$APP/venv.old"; [ ! -d "$APP/venv" ] || mv "$APP/venv" "$APP/venv.old"
+undo() { rm -rf "$APP/venv"; [ ! -d "$APP/venv.old" ] || mv "$APP/venv.old" "$APP/venv"; die "$1"; }
+"$PY" -m venv "$APP/venv" || undo "could not create a Python environment"   # fresh each time, so a system Python upgrade is repaired by re-running
+PIP="$APP/venv/bin/pip"; "$PIP" install -q --disable-pip-version-check --upgrade pip || undo "could not download from the package index"
+"$PIP" install -q --only-binary=:all: --extra-index-url "$WHEELS" llama-cpp-python || undo "could not download the model runtime"
+"$PIP" install -q --no-deps --force-reinstall "$SRC" || undo "could not install shellm"
+rm -rf "$APP/venv.old"
 
 cp "$SRC/NOTICE" "$APP/NOTICE"
 ln -sf "$APP/venv/bin/shellm" "$BIN/shellm"

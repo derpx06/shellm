@@ -115,19 +115,6 @@
    "seconds": 0.81
   },
   {
-   "request": "delete the build folder",
-   "distro": "arch",
-   "per_distro": false,
-   "command": "mvn clean",
-   "risk": "change",
-   "why": [
-    "changes something: mvn"
-   ],
-   "notes": [],
-   "opposite": [],
-   "seconds": 0.27
-  },
-  {
    "request": "ping a server",
    "distro": "arch",
    "per_distro": false,
@@ -243,19 +230,6 @@
    "notes": [],
    "opposite": [],
    "seconds": 0.3
-  },
-  {
-   "request": "remove the build folder and everything in it",
-   "distro": "arch",
-   "per_distro": false,
-   "command": "mvn clean install -Dmaven.test.skip=true",
-   "risk": "change",
-   "why": [
-    "changes something: mvn"
-   ],
-   "notes": [],
-   "opposite": [],
-   "seconds": 0.67
   },
   {
    "request": "delete all log files in logs",

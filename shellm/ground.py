@@ -10,8 +10,8 @@ import os, re
 GAP = "\x1f"
 SLOT = re.compile(r"<(file|dir|name|package|service|host|word|user|url|container|pid|dest|port|message|pattern|old|new|command|zone|group|database)>")
 last = {"slot": None}  # kind of the slot the last ground() call turned into a gap (cli reads it right after)  # where the cursor goes; the shell hook removes it
-WORD = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*"|[^\s;|&<>()'"]+|[;|&<>()]+""")
-IFACE = re.compile(r"^(eth\d+|wlan\d+|en[ops]\w+|wlp\w+|ens\d+)$")
+WORD = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*"|(?:\\.|[^\s;|&<>()'"\\])+|[;|&<>()]+""")
+IFACE = re.compile(r"^(eth\d+|wlan\d+|en[ops]\d\w*|wlp\d\w*)$")
 FAKE = re.compile(r"(\bexample\.(com|org|net)\b|1234567890|<[A-Za-z_ -]+>|\byour[_-]\w+|/path/to/|^(file|filename|yourfile|myfile|example)(\.\w+)?$)", re.I)
 FILE_LIKE = re.compile(r"^(~|\.{1,2})?/|/|\.[A-Za-z][A-Za-z0-9]{0,7}(\.(gz|xz|bz2|zst))?$")
 SYSTEM = ("/etc/", "/var/", "/proc/", "/sys/", "/dev/", "/usr/", "/run/", "/boot/", "/opt/", "/tmp/")
@@ -33,14 +33,14 @@ def said(name, request):
 
 
 def below(name, root=".", limit=4000):
-    """Paths under the current folder (3 levels) whose last part is this name."""
+    """Paths under the current folder (3 levels) whose last part is this name; another spelling of the case only in this folder itself."""
     want, found, seen = name.lower(), [], 0
     for top, dirs, files in os.walk(root):
         depth = os.path.relpath(top, root).count(os.sep) + (os.path.relpath(top, root) != ".")
         dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "venv", "__pycache__") and depth < 3]
         for entry in files + dirs:
             seen += 1
-            if entry.lower() == want: found.append(os.path.relpath(os.path.join(top, entry), root))
+            if entry == name or (top == root and entry.lower() == want): found.append(os.path.relpath(os.path.join(top, entry), root))
         if seen > limit or len(found) > 5: break
     return sorted(found, key=lambda p: (p.count(os.sep), p))
 
@@ -62,6 +62,7 @@ def inputs(command):
         if not args: return
         prog = os.path.basename(args[0][1])
         if prog not in READERS: return  # only programs known to take existing files: `ping google.com` and `mkdir a/b` are left alone
+        if prog in ("python", "python3", "sh", "bash") and any(re.fullmatch(r"-[a-zA-Z]*[cm]", t) for _, t in args[1:]): return  # -c code, -m module: not files
         rest = [(m, t) for i, (m, t) in enumerate(args[1:], 1) if not t.startswith("-") and not NOT_NAMES.match(t) and not (prog != "tar" and args[i - 1][1] in VALUE_AFTER)]
         if prog == "find": rest = rest[:1] if rest and args[1][1] == rest[0][1] else []  # only the folder it searches
         if prog == "tar":
@@ -78,7 +79,7 @@ def inputs(command):
         elif previous.startswith(">"): previous = ""  # redirect target: being written
         else: previous = ""; segment.append((m, t))
     flush()
-    return [(m.start(), m.end(), t.strip("'\""), t[0] if t[0] in "'\"" else "", prog) for m, t, prog in out]
+    return [(m.start(), m.end(), t.strip("'\"") if t[0] in "'\"" else re.sub(r"\\(.)", r"\1", t), t[0] if t[0] in "'\"" else "", prog) for m, t, prog in out]
 
 
 def quote(path, mark):
@@ -89,7 +90,7 @@ def quote(path, mark):
 
 def ground(command, request):
     """-> (command, notes, others): others are further commands when a name matched several files."""
-    notes, edits, others, gap = [], [], [], False
+    notes, edits, others, gap, several = [], [], [], False, []
     last["slot"] = None
     m = SLOT.search(command)
     if m:  # the model said "I do not know this": the cursor goes there; any further slots stay visible as <kind> (and a literal <kind> cannot run by accident)
@@ -100,11 +101,13 @@ def ground(command, request):
         if (FAKE.search(text) or FAKE.search(os.path.basename(text))) and not said(text, request) and not exists(text): edits.append((start, end, GAP)); gap = True; continue
         if IFACE.match(text) or exists(text) or not (FILE_LIKE.search(text) or prog in ("rm", "cat", "head", "tail", "less", "wc", "nano", "vim")): continue
         name = os.path.basename(text.rstrip("/"))
-        hits = below(name) if name not in ("", ".", "..") else []
-        if len(hits) >= 1:
+        hits = below(name) if name not in ("", ".", "..") and not text.startswith(("/", "~")) else []  # a full path means that file and no other
+        if hits and prog in ("rm", "shred", "mv") and hits[0] != os.path.normpath(text):  # never aim a delete or a move at a file the words did not point to
+            edits.append((start, end, GAP)); gap = True; notes.append(f"found {hits[0]}: type it if that is the one")
+        elif hits:
             edits.append((start, end, quote(hits[0], mark)))
             notes.append(f"using {hits[0]}" + (" (there are others)" if len(hits) > 1 else ""))
-            others += [command[:start] + quote(h, mark) + command[end:] for h in hits[1:3]]
+            several += [(start, end, quote(h, mark)) for h in hits[1:3]]
         elif said(text, request) or text.startswith(SYSTEM): notes.append(f"{text} is not here")
         else: edits.append((start, end, GAP)); gap = True
     for m in WORD.finditer(command):
@@ -112,6 +115,10 @@ def ground(command, request):
         if IFACE.match(dev) and not os.path.exists(f"/sys/class/net/{dev}") and dev not in request:
             real = active_interface()
             if real: edits.append((m.start(), m.end(), real)); notes.append(f"using your network device {real} (not {dev})")
+    for alt in several:  # the other files of that name, each with every other fix applied too
+        other = command
+        for start, end, new in sorted([e for e in edits if e[0] != alt[0]] + [alt], reverse=True): other = other[:start] + new + other[end:]
+        others.append(other)
     for start, end, new in sorted(edits, reverse=True): command = command[:start] + new + command[end:]
     if gap:
         first = command.index(GAP)

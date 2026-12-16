@@ -2,10 +2,18 @@
 import Doc from "../layouts/Doc.astro";
 ---
 <Doc title="Changelog" description="What changed in each shellm release.">
+  <h2 id="v051">0.5.1, fixes</h2>
+  <ul>
+    <li>Fixed: a mistyped shell name in <code>--install-shell</code> or <code>--init</code> could put model output into your startup file. Now it stops with a message.</li>
+    <li>Fixed: <code>--uninstall</code> with extra words removed shellm without asking; unknown options were treated as requests.</li>
+    <li>Fixed: file names in answers are no longer swapped for a different file in another folder, and <code>python -c</code> or <code>-m</code> arguments are kept.</li>
+    <li>Setup screen: works in small windows, Ctrl-C stops a stuck download, and a failed upgrade keeps your old install.</li>
+    <li>More warnings: commands that remove all permissions or aim at your own terminal.</li>
+  </ul>
   <h2 id="v050">0.5.0, a better model</h2>
   <ul>
-    <li>New model (v19): more right answers on both hard and everyday requests, same size and speed.</li>
-    <li>On our 160 everyday requests it is right 86% of the time, up from 80%. On 1,000 hard requests it is 50%, up from 48%.</li>
+    <li>New model (v19): better on everyday requests, about the same on hard ones, same size and speed.</li>
+    <li>On our 160 everyday requests, which we also used while building it, it is right 86% of the time, up from 80%. On 1,000 hard practice requests it is 50% against 48%, a difference that could be chance.</li>
     <li>It is still a beta: about half of hard requests come out wrong, so check a command before you run it.</li>
   </ul>
   <h2 id="v040">0.4.0, first public beta</h2>

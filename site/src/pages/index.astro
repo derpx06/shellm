@@ -13,7 +13,6 @@ const marks = [
   [answer("show hidden files"), "only looks"],
 ];
 const supported = ["Debian", "Ubuntu", "Fedora", "RHEL", "Arch", "Manjaro", "Alpine", "openSUSE", "Linux Mint", "Kali", "WSL"];
-const soon = ["macOS", "Native Windows", "Void", "Gentoo", "NixOS"];
 const faq = [
   ["Can it be wrong?", "Yes. It is a beta with a very small model. Read every command before you press Enter."],
   ["Does it run anything by itself?", "Never. It only puts text on your prompt."],
@@ -22,7 +21,7 @@ const faq = [
   ["What if I don't name the file?", "It leaves a gap in the command for you to fill in."],
   ["Will it slow my computer down?", "The model loads when you first ask, and leaves memory again when you stop using it or your computer needs it."],
   ["Do I need an account or an API key?", "No. It is free and open source."],
-  ["Does it work on macOS or Windows?", "On Windows, inside WSL. macOS and native Windows are not supported yet."],
+  ["Does it work on macOS or Windows?", "On Windows, inside WSL. macOS and native Windows are not supported."],
   ["I got a wrong answer. What now?", "Report it on GitHub. It helps make the next model better."],
   ["How do I remove it?", "Run shellm --uninstall."],
 ];
@@ -40,8 +39,6 @@ const faq = [
   <section class="wrap systems" aria-label="Supported systems">
     <h2>Works today</h2>
     <ul>{supported.map(n => <li class="glass">{n}</li>)}</ul>
-    <h2>Coming soon</h2>
-    <ul class="soon">{soon.map(n => <li>{n}</li>)}</ul>
   </section>
 
   <section class="wrap block">

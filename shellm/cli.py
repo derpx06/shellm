@@ -131,7 +131,7 @@ def fill_gap(command, about):
     """No file was named: let the user pick one of the real files here (Esc: type it yourself)."""
     from .ground import quote
     kind = slot_info["slot"]
-    if kind not in (None, "file", "dir"): say(about); return command  # a host, user, package... cannot be picked from a list: type it at the cursor
+    if kind not in (None, "file", "dir"): return command  # a host, user, package... cannot be picked from a list: type it at the cursor
     files = sorted(f for f in os.listdir(".") if not f.startswith(".") and (kind != "dir" or os.path.isdir(f)))[:12]
     if not files: return command
     say(about[:0] + [f"{YELLOW}? which one? (arrows, Enter; Esc: type it yourself){OFF}"])
@@ -208,7 +208,7 @@ def explain_command(command):
     if not command: print("usage: shellm --explain 'COMMAND'"); return 2
     kind, why = level(command)
     print({"red": f"{RED}!! can destroy data{OFF}", "yellow": f"{YELLOW}! know this first{OFF}", "change": f"{DIM}~{OFF}"}.get(kind, "only looks, changes nothing") + (f" {'; '.join(why)}" if why else ""))
-    for prog in dict.fromkeys(p for p, _ in programs(command)):
+    for prog in dict.fromkeys(p for p, _ in programs(command) if any(c.isalnum() for c in p)):
         about = next((l.strip() for l in help_text(prog).splitlines() if " - " in l), "")
         print(f"  {about[:100] if about else prog + ('' if shutil.which(prog) or prog in BUILTINS else '  (not installed here)')}")
     for _, flag, meaning in explain(command):
@@ -229,7 +229,7 @@ def doctor():
     try: intact = bool(found) and download.sha256(found[0]) == setup.want_sha(os.path.basename(found[0]))
     except (OSError, download.Failed): intact = False
     checks = [("model file" + ("" if intact else " (missing, damaged or another version: run  shellm --setup)"), intact), ("man pages (for warnings and explanations)", bool(shutil.which("man"))),
-              ("shell hook", any(os.path.exists(shells.rc_file(s)) and shells.BEGIN in open(shells.rc_file(s)).read() for s in shells.INIT)),
+              ("shell hook", any(os.path.exists(shells.rc_file(s)) and shells.BEGIN in open(shells.rc_file(s), errors="surrogateescape").read() for s in shells.INIT)),
               (f"enough free RAM ({engine.available_mb()} MB, {engine.mode()} mode)", engine.mode() != "none")]
     try: import llama_cpp; checks.insert(0, ("llama.cpp runtime", True))  # noqa: F401
     except Exception as e: checks.insert(0, (f"llama.cpp runtime ({e})", False))
@@ -248,6 +248,7 @@ def uninstall():
 
 
 def main(argv=None):
+    if sys.stdout is None: sys.stdout = open(os.devnull, "w")  # started with stdout closed
     argv = sys.argv[1:] if argv is None else argv
     head, rest = (argv[0] if argv else "--help"), argv[1:]
     try:
@@ -260,7 +261,9 @@ def main(argv=None):
             print(__doc__, file=sys.stderr if os.environ.get("SHELLM_HOOK") else sys.stdout); return 0
         if head in ("--help", "-h"): print(__doc__); return 0
         if head == "--version": print(__version__); return 0
-        if head == "--init" and rest[:1] and rest[0] in shells.INIT: print(shells.INIT[rest[0]]); return 0
+        if head == "--init":  # its output is eval'd by the shell: a wrong name must never reach the model
+            if len(rest) == 1 and rest[0] in shells.INIT: print(shells.INIT[rest[0]]); return 0
+            print("usage: shellm --init bash|zsh|fish", file=sys.stderr); return 2
         if head == "--status": status(); return 0
         if head == "--stop": serve.call({"stop": 1}, 5); print("stopped"); return 0
         if head == "--make-small": print("making a smaller copy of the model for low RAM (a few seconds)..."); print(f"ready: {engine.make_small()}"); return 0
@@ -270,17 +273,24 @@ def main(argv=None):
             from .setup import run
             return run(rest)
         if head == "--install-shell":
+            bad = [s for s in rest if s not in shells.INIT]
+            if bad: print(f"shellm: unknown shell '{bad[0]}' (bash, zsh or fish)", file=sys.stderr); return 2
             program = shutil.which("shellm") or os.path.abspath(sys.argv[0])
             for s in rest or shells.my_shells(): print(f"{s}: {shells.install_rc(s, program)} ({shells.rc_file(s)})")
             return 0
-        if head == "--uninstall": uninstall(); return 0
+        if head == "--uninstall":
+            if rest: print("usage: shellm --uninstall   (removes shellm; it takes no other words)", file=sys.stderr); return 2
+            uninstall(); return 0
         if head == "--widget" and rest[:1]: return one(" ".join(rest[1:]).removeprefix("-- "), widget=rest[0])
         if head == "--pick" and len(rest) == 2: return pick(*rest)
+        if head.startswith("--") and head != "--": print(f"shellm: unknown option {head}  (try: shellm --help; for words that start with a dash: shellm -- words)", file=sys.stderr); return 2
         words = argv[1:] if head == "--" else argv
         request = " ".join(words).strip()
         if not request: print(__doc__); return 0
         return one(request)
     except KeyboardInterrupt: return 130
+    except BrokenPipeError:  # the reader went away (shellm ... | head): nothing to say
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno()); return 0
     except Exception as e:  # never a Python traceback in someone's shell
         if os.environ.get("SHELLM_DEBUG"): raise
         print(f"shellm: {e or type(e).__name__}  (try: shellm --doctor)", file=sys.stderr); return 1

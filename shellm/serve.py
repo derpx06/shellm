@@ -59,7 +59,7 @@ def spawn():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(x for x in (root, os.environ.get("PYTHONPATH")) if x)}
     with open(os.path.join(run_dir(), "serve.log"), "w") as log:
-        subprocess.Popen([sys.executable, "-m", "shellm.serve"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, cwd="/", env=env, start_new_session=True)
+        return subprocess.Popen([sys.executable, "-m", "shellm.serve"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, cwd="/", env=env, start_new_session=True)
 
 
 last_mode = None  # the memory mode of the last question, for the CLI's note
@@ -74,12 +74,13 @@ def candidates(request, tag, n, agree):
     try:
         reply = call(msg)
         if (reply is None or reply.get("restart")) and how in ("full", "lean") and not os.environ.get("SHELLM_NO_SERVER"):
-            spawn()
+            server = spawn()
             end = time.time() + 40  # the new server may spend a while loading the model; never wait longer than this in total
             while time.time() < end:
                 time.sleep(0.05)
                 reply = call(msg)
                 if reply and not reply.get("restart"): break
+                if server.poll() not in (None, 0): break  # it crashed (bad model file): do not wait for it
         if reply and "out" in reply: return reply["out"]
     except OSError: pass
     m = engine.Model()
@@ -116,7 +117,7 @@ def serve():
                         if q.get("status"): conn.sendall(json.dumps({"model": os.path.basename(model.path), "pid": os.getpid(), "mode": model.mode}).encode() + b"\n"); continue
                         if q["v"] != mine: os.remove(path); conn.sendall(b'{"restart": 1}\n'); break
                         conn.sendall(json.dumps({"out": model.generate(q["request"], q["tag"], n=q["n"], agree=q["agree"])}).encode() + b"\n")  # stateless: nothing is kept between requests
-                    except (OSError, ValueError, KeyError) as e: print("request failed:", repr(e), file=sys.stderr, flush=True)  # e.g. client pressed Ctrl-C
+                    except Exception as e: print("request failed:", repr(e), file=sys.stderr, flush=True)  # e.g. client pressed Ctrl-C
                     last = time.time()
         finally:
             if os.path.exists(path): os.remove(path)

@@ -6,7 +6,8 @@ const toc = [["install", "Install"], ["use", "Everyday use"], ["marks", "Warning
 <Doc title="Documentation" description="Install shellm, use it from your prompt, and fix common problems." intro="Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first." {toc}>
   <h2 id="install">Install</h2>
   <Install />
-  <p>The installer downloads the model (531 MB), shows the lines it adds to your shell startup file and asks before adding them. A cut download continues where it stopped, and the model file is checked against a checksum. Everything goes into your home folder.</p>
+  <p>You need Linux (WSL counts), Python 3.10 or newer, about 900 MB of free disk, and bash, zsh or fish. Package commands come without <code>sudo</code>: add it yourself when your system asks.</p>
+  <p>The installer downloads the model (531 MB), names the shell startup file it changes and asks before changing it (<code>shellm --init bash</code> shows the lines). A cut download continues where it stopped, and the model file is checked against a checksum. Everything goes into your home folder.</p>
   <p>Then open a <strong>new</strong> terminal. Run <code>shellm --setup</code> at any time to check or repair.</p>
 
   <h2 id="use">Everyday use</h2>
