@@ -65,3 +65,7 @@ data/eval/everyday_test.jsonl
 data/eval/everyday_all.json
 data/synth/v14/extra.json
 .impeccable/
+
+# Kaggle job runners stay local
+kaggle_job*/
+scripts/kaggle_*
