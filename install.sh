@@ -56,7 +56,7 @@ if [ -z "$MDIR$MURL" ]; then  # a release folder or a source checkout carries th
   for d in "$SRC/model" "$SRC/outputs/gguf"; do [ -f "$d/shellm-q8.gguf" ] && { MDIR="$d"; break; }; done
 fi
 mkdir -p "$APP" "$BIN"
-FREE_MB=$(df -Pk "$APP" | awk 'NR==2 {print int($4/1024)}')
+FREE_MB=$(df -Pk "$APP" | { read -r _; read -r _ _ _ free _; echo $((free / 1024)); })  # no awk: bare openSUSE has none
 [ -f "$APP/model/shellm-q8.gguf" ] || [ "$FREE_MB" -ge 900 ] || die "need about 900 MB free in $APP (program and model), only $FREE_MB MB"
 
 # 2. program (prebuilt runtime only: nothing is compiled)

@@ -2,6 +2,11 @@
 import Doc from "../layouts/Doc.astro";
 ---
 <Doc title="Changelog" description="What changed in each shellm release.">
+  <h2 id="v052">0.5.2</h2>
+  <ul>
+    <li>Fixed: the installer stopped on a bare openSUSE system, which has no <code>awk</code>.</li>
+    <li>One warning about <code>chmod</code> is no longer shown twice.</li>
+  </ul>
   <h2 id="v051">0.5.1, fixes</h2>
   <ul>
     <li>Fixed: a mistyped shell name in <code>--install-shell</code> or <code>--init</code> could put model output into your startup file. Now it stops with a message.</li>
