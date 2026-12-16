@@ -136,7 +136,7 @@ RULES = [
     ("flatpak snap", YELLOW, "removes an app", sub("remove", "uninstall")),
     ("chmod chown chgrp", RED, "changes permissions or owner of the whole system", both(opt("R", "--recursive"), arg("/", "/*"))),
     ("chmod", RED, "removes every permission below it: the files stop being usable", both(opt("R", "--recursive"), arg("000", "a=", "ugo=", "a-rwx"))),
-    ("chmod", YELLOW, "removes every permission", arg("000", "a=", "ugo=", "a-rwx")),
+    ("chmod", YELLOW, "removes every permission", both(lambda c: not opt("R", "--recursive")(c), arg("000", "a=", "ugo=", "a-rwx"))),
     ("chmod", YELLOW, "lets every user change this", arg("777", "a+rwx", "666", "o+w", "a+w")),
     ("chmod chown chgrp setfacl", YELLOW, "changes permissions or owner of many files at once", opt("R", "--recursive")),
     ("usermod passwd chpasswd gpasswd chage chsh", YELLOW, "changes a user account", lambda c: c.name != "passwd" or not set("S") & set(c.opts)),
