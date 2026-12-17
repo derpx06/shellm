@@ -127,3 +127,11 @@ html body #main .story { padding-top: 40px; }
 
 /* the small footer cards wear the same glass and corners as everything above */
 html body footer .handy li { border-radius: 18px; border-color: #b9c4ff24; background: linear-gradient(165deg, #aab8ff14, #aab8ff05), #101117c2; box-shadow: inset 0 1px 0 #ffffff12; }
+
+/* Try it: the card leans toward the pointer or the tilt of the phone, its two halves at different depths */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main #try .stage { transform: perspective(1200px) rotateY(calc(var(--tx, 0) * 6deg)) rotateX(calc(var(--ty, 0) * -4deg)); transform-style: preserve-3d; }
+  html body #main #try .shows { transform: translate3d(calc(var(--tx, 0) * -16px), calc(var(--ty, 0) * -10px), 36px); }
+  html body #main #try .play { transform: translate3d(calc(var(--tx, 0) * 10px), calc(var(--ty, 0) * 6px), 0); }
+  html body #main #try > .art { translate: calc(var(--tx, 0) * -22px) calc(var(--ty, 0) * -10px); }
+}

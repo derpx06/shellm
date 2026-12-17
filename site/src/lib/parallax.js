@@ -12,6 +12,7 @@ let tx = 0, ty = 0, x = 0, y = 0, at = scrollY, running = false;
 function frame() {
   at = scrollY; x += (tx - x) * .06; y += (ty - y) * .06;
   const scrolled = Math.min(at, innerHeight * 1.4);
+  document.documentElement.style.setProperty("--tx", x.toFixed(3)); document.documentElement.style.setProperty("--ty", y.toFixed(3)); // the same tilt, for plain CSS
   for (const el of items) {
     const depth = +el.dataset.depth || 0;
     const out = +el.dataset.out || 0; // -1 leaves by the left edge, 1 by the right
@@ -42,7 +43,25 @@ const wake = () => { if (!running) { running = true; requestAnimationFrame(frame
 if (!still) {
   addEventListener("scroll", wake, { passive: true });
   addEventListener("resize", wake, { passive: true });
-  addEventListener("pointermove", e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; wake(); }, { passive: true });
+  addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; wake(); }, { passive: true });
+  // on a phone the tilt does what the mouse does. "Level" is however you happen to hold it, and drifts after you.
+  let level;
+  const clamp = v => Math.max(-.5, Math.min(.5, v));
+  const tilt = e => {
+    if (e.gamma === null) return; // no gyroscope
+    const turn = screen.orientation?.angle || 0; // held sideways, the two axes swap
+    const now = turn === 90 ? [e.beta, -e.gamma] : turn === 270 ? [-e.beta, e.gamma] : [e.gamma, e.beta];
+    level ||= [...now];
+    [tx, ty] = now.map((v, i) => { level[i] += (v - level[i]) * .005; return clamp((v - level[i]) / 30); });
+    wake();
+  };
+  const listen = () => addEventListener("deviceorientation", tilt, { passive: true });
+  const ask = window.DeviceOrientationEvent?.requestPermission; // iPhone: only allowed from a tap
+  listen();
+  if (ask) { // keep asking on taps until one counts: a swipe's end is not allowed to ask, a real tap is
+    const go = () => ask.call(DeviceOrientationEvent).then(() => ["click", "touchend"].forEach(n => removeEventListener(n, go))).catch(() => {});
+    ["click", "touchend"].forEach(n => addEventListener(n, go));
+  }
   wake();
   // each part of the page arrives as you reach it, neighbours one after another
   const parts = "main .sec > header, main #try .stage, main .jobs li, main .warn, main .tools-table > li, main .soon-line, main .faq details, main .help li, main .finale";
