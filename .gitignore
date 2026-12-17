@@ -70,3 +70,15 @@ data/synth/v14/extra.json
 kaggle_job*/
 scripts/kaggle_*
 CLAUDE.md
+
+# only the program, the website and the files that build and check them belong here;
+# training data, evaluation sets, research notes, cloud scripts and one-off job scripts stay on the maker's computer
+/data/*
+!/data/eval/
+/data/eval/*
+!/data/eval/safety_cases*.tsv
+/gcp/
+/sandbox/
+/docs/*
+/scripts/*
+/train/*
