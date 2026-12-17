@@ -69,3 +69,4 @@ data/synth/v14/extra.json
 # Kaggle job runners stay local
 kaggle_job*/
 scripts/kaggle_*
+CLAUDE.md
