@@ -1,0 +1,82 @@
+---
+// The warning marks, to play with: pick a request and the needle swings to how risky its command is.
+import Doodle from "./Doodle.astro";
+import { answer, MARK } from "../lib/demos.js";
+const rows = [
+  ["delete everything in build", "can destroy data", "red", "bin", "rose", "Can destroy data or take the machine down."],
+  ["update everything", "know this first", "yellow", "alert", "warm", "Services, network, admin rights, overwriting, or code it cannot check."],
+  ["make app.py executable", "changes something", "change", "pencil", "peri", "Changes something on your computer."],
+  ["show hidden files", "only looks", "safe", "eye", "sky", "Every part is a known read-only command."],
+].map(([q, label, level, icon, colour, means]) => ({ a: answer(q), label, level, icon, colour, means }));
+const colours = ["#9cc7f5", "#a9b4ff", "#e8b56a", "#ff8f9a"]; // calm to dangerous, left to right
+const arc = i => { const p = d => { const r = (180 - d) * Math.PI / 180; return `${(120 + 96 * Math.cos(r)).toFixed(1)} ${(120 - 96 * Math.sin(r)).toFixed(1)}`; }; return `M${p(i * 45 + 3)}A96 96 0 0 1 ${p(i * 45 + 42)}`; };
+---
+<div class="warn">
+  <div class="screen" aria-live="off">
+    <svg class="dial" viewBox="0 0 240 134" aria-hidden="true">
+      {colours.map((c, i) => <path d={arc(i)} stroke={c}/>)}
+      <g class="needle"><path d="M120 120 L120 44"/><circle cx="120" cy="120" r="9"/></g>
+    </svg>
+    <p class="mark"></p>
+    <p class="run"><span>$</span> <code></code></p>
+    <p class="means"></p>
+    <p class="keys"><kbd>Enter ⏎</kbd> is yours. Nothing has run.</p>
+  </div>
+  <ul class="risks">
+    {rows.map(r => <li class={r.level}>
+      <button type="button" aria-pressed="false" data-cmd={r.a.c} data-mark={`${MARK[r.a.risk] ? MARK[r.a.risk] + " " : ""}${r.label}`} data-means={r.means}>
+        <Doodle name={r.icon} class={r.colour} />
+        <span><b>{r.label}</b><em><i class="cli">shellm</i> {r.a.q}</em></span>
+      </button>
+    </li>)}
+  </ul>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>(".warn")!;
+  const picks = [...box.querySelectorAll<HTMLButtonElement>("button")];
+  const q = <T extends Element>(s: string) => box.querySelector<T>(s)!;
+  const needle = q<SVGGElement>(".needle"), screen = q<HTMLElement>(".screen");
+  let at = 0, typing = 0, mine = false, visible = false;
+  function show(i: number) {
+    at = i;
+    const b = picks[i], level = b.parentElement!.className;
+    picks.forEach(p => p.setAttribute("aria-pressed", String(p === b)));
+    screen.dataset.level = level;
+    needle.style.rotate = `${({ safe: -67.5, change: -22.5, yellow: 22.5, red: 67.5 } as Record<string, number>)[level.split(" ")[0]]}deg`;
+    q(".mark").textContent = b.dataset.mark!; q(".means").textContent = b.dataset.means!;
+    const code = q("code"), cmd = b.dataset.cmd!; let k = 0;
+    clearInterval(typing);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { code.textContent = cmd; return; }
+    typing = window.setInterval(() => { code.textContent = cmd.slice(0, ++k); if (k >= cmd.length) clearInterval(typing); }, 60);
+  }
+  picks.forEach((p, i) => p.onclick = () => { mine = true; show(i); });
+  // it plays by itself while on screen, until you take over
+  new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(box);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (visible && !mine && !box.matches(":hover, :focus-within")) show((at + 1) % picks.length); }, 4200);
+  show(0);
+</script>
+<style is:global>
+  .warn { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; max-width: 1000px; margin-inline: auto; text-align: left; align-items: stretch; }
+  .warn .screen { --c: #ff8f9a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 24px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 22px; text-align: center; background: radial-gradient(90% 70% at 50% 0, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%), #121318; box-shadow: 0 30px 70px -40px var(--c); transition: border-color .5s, box-shadow .5s; }
+  .warn .screen[data-level^="yellow"] { --c: #e8b56a; } .warn .screen[data-level^="change"] { --c: #a9b4ff; } .warn .screen[data-level^="safe"] { --c: #9cc7f5; }
+  .warn .dial { width: min(100%, 250px); fill: none; stroke-width: 12; stroke-linecap: round; }
+  .warn .needle { transform-origin: 120px 120px; transform-box: view-box; transition: rotate .9s cubic-bezier(.3, 1.6, .5, 1); stroke: #eef0f8; stroke-width: 4; fill: #eef0f8; }
+  .warn .mark { color: var(--c); font: 600 .95rem var(--mono); }
+  .warn .run { width: 100%; min-height: 58px; padding: 14px 16px; border: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); border-radius: 12px; font-size: 1.15rem; overflow-wrap: anywhere; }
+  .warn .run span { color: #9cc7f5; font-family: var(--mono); }
+  .warn .means { min-height: 3.2em; max-width: 34ch; color: #b4b7c4; font-size: .92rem; }
+  .warn .keys { color: #8f93a5; font-size: .84rem; }
+  .warn kbd { margin-right: 6px; padding: 4px 10px; border: 1px solid var(--line-2); border-bottom-width: 3px; border-radius: 8px; color: var(--ink); font: 500 .8rem var(--mono); }
+  .warn .risks { list-style: none; display: flex; flex-direction: column; }
+  .warn .risks li { --c: #9cc7f5; flex: 1; display: flex; }
+  .warn .risks li.red { --c: #ff8f9a; } .warn .risks li.yellow { --c: #e8b56a; } .warn .risks li.change { --c: #a9b4ff; }
+  .warn .risks li + li { border-top: 1px solid var(--line); }
+  .warn button { display: flex; align-items: center; gap: 18px; width: 100%; padding: 18px 20px; border: 0; border-left: 3px solid transparent; background: none; text-align: left; cursor: pointer; transition: background .3s, border-color .3s, padding .3s; }
+  .warn button:hover { background: color-mix(in srgb, var(--c) 8%, transparent); }
+  .warn button[aria-pressed="true"] { border-left-color: var(--c); padding-left: 28px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 18%, transparent), transparent 80%); }
+  .warn button > .doodle { flex: none; width: 36px; }
+  .warn button b { display: block; color: var(--c); font-weight: 600; }
+  .warn button em { display: block; margin-top: 4px; font: normal .82rem var(--mono); color: #b4b7c4; }
+  .warn button em i { font-style: normal; }
+  @media (max-width: 860px) { .warn { grid-template-columns: minmax(0, 1fr); } }
+</style>

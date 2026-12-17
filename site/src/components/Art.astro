@@ -1,0 +1,40 @@
+---
+// One small hand-drawn scene per section. Its parts sit at different depths, so they slide past each other as you scroll.
+import Doodle from "./Doodle.astro";
+// [drawing or tag, colour, left %, top px, width px, depth, tilt]
+const scenes = {
+  how:   [["bubble", "mauve", 4, 30, 84, .07, -6], ["#words", "", 7, 6, 0, .1, -4], ["arrow", "lilac", 39, 48, 62, .02, 0], ["terminal", "sky", 68, 26, 96, -.06, 5], ["#command", "", 70, 4, 0, -.09, 4]],
+  try:   [["keys", "lilac", 6, 34, 90, .07, -8], ["enter", "sky", 38, 18, 108, 0, 0], ["spark", "warm", 72, 6, 42, -.1, 0], ["pencil", "peri", 76, 58, 64, -.05, 10]],
+  ask:   [["folder", "sky", 4, 32, 88, .08, -9], ["#ls", "", 12, 8, 0, .11, -6], ["plug", "lilac", 40, 22, 92, -.04, 0], ["#lsof", "", 46, 4, 0, -.06, 0], ["branch", "mauve", 74, 34, 84, .05, 8], ["#git", "", 80, 10, 0, .08, 6]],
+  read:  [["eye", "sky", 3, 46, 76, .08, -6], ["shield", "peri", 36, 8, 112, 0, 0], ["alert", "warm", 74, 40, 74, -.08, 9]],
+  works: [["server", "sky", 6, 24, 90, .06, -4], ["laptop", "lilac", 36, 20, 118, -.02, 0], ["box", "mauve", 75, 36, 78, -.07, 7], ["#apt", "", 8, 2, 0, .1, -5], ["#dnf", "", 46, 0, 0, -.05, 0], ["#pacman", "", 76, 6, 0, -.1, 5]],
+  faq:   [["question", "mauve", 4, 14, 92, .07, -8], ["search", "sky", 40, 40, 84, -.03, 4], ["bubble", "peri", 72, 16, 80, -.08, 8]],
+  get:   [["box", "lilac", 41, 0, 80, .1, -6], ["down", "sky", 45, 70, 46, .04, 0], ["laptop", "peri", 36, 104, 126, -.03, 0], ["spark", "warm", 16, 40, 34, .08, 0], ["spark", "mauve", 78, 70, 46, -.08, 0]],
+} as const;
+const { name } = Astro.props as { name: keyof typeof scenes };
+---
+<div class={`art art-${name}`} aria-hidden="true">
+  {scenes[name].map(([what, colour, left, top, width, depth, tilt]) => <span style={`left:${left}%;top:${top}px${width ? `;width:${width}px` : ""};rotate:${tilt}deg`} class={depth < 0 ? "up" : depth > 0.06 ? "fast" : "slow"}>
+    {what.startsWith("#") ? <em>{what.slice(1)}</em> : <Doodle name={what} class={colour} />}
+  </span>)}
+</div>
+<style is:global>
+  .art { position: relative; width: min(100%, 360px); height: 130px; margin: 0 auto 28px; pointer-events: none; }
+  .art span { position: absolute; }
+  .art .doodle { width: 100%; filter: drop-shadow(0 8px 12px #000c); }
+  .art em { display: block; padding: 2px 9px; border: 1px solid #ffffff26; border-radius: 7px; background: #17181d; font: 500 .72rem var(--mono); font-style: normal; color: #c9ccd8; }
+  /* each part sits at its own depth, so the pointer slides them past one another */
+  .art span { transition: transform .25s ease-out; }
+  .art span:nth-child(3n+1) { transform: translate(calc(var(--mx, 0) * 36px), calc(var(--my, 0) * 14px)); }
+  .art span:nth-child(3n+2) { transform: translate(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -10px)); }
+  .art span:nth-child(3n) { transform: translate(calc(var(--mx, 0) * 52px), calc(var(--my, 0) * 18px)); }
+  .art-get { height: 220px; }
+  /* smooth depth: the browser moves these with the scroll itself, so nothing lags or wobbles */
+  @supports (animation-timeline: view()) {
+    .art span { animation: sink 1s linear both; }
+    html .art span { animation-timeline: view(); }
+    .art span.slow { --from: 14px; --to: -14px; } .art span.fast { --from: 36px; --to: -36px; } .art span.up { --from: -26px; --to: 26px; }
+    @keyframes sink { from { translate: 0 var(--from, 0px); } to { translate: 0 var(--to, 0px); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .art span { animation: none; } }
+</style>

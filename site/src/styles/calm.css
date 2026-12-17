@@ -1,0 +1,129 @@
+/* Soft colour that flows from one shade to the next. Nothing cycles or flashes. */
+:root { --tint: #a9b4ff; }
+
+html body main h1 { font-size: clamp(2.7rem, 5.2vw, 4.6rem); }
+html body main h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+html body main .block h2 span, html body main .finale h2 span { color: #9ea3b8; }
+
+html body footer { margin-top: 80px; }
+html body .handy li { transition: translate .35s ease, border-color .35s ease; }
+html body .handy li:hover { translate: 0 -3px; border-color: #a9b4ff59; }
+
+/* mild colour: sky, periwinkle, lilac, mauve, always in that order */
+:root { --sky: #9cc7f5; --peri: #a9b4ff; --lilac: #c4b0f4; --mauve: #d8c2f2; --flow: linear-gradient(95deg, var(--sky), var(--peri) 45%, var(--lilac)); }
+html body main h1 span, html body main .block h2 span, html body main .finale h2 span { color: transparent; background: var(--flow); -webkit-background-clip: text; background-clip: text; padding-bottom: .1em; }
+html body .caret { background: var(--lilac); }
+
+/* the name: she, ll and m each take the next stretch of the same ramp */
+html body .word .she { background-image: linear-gradient(90deg, var(--sky), var(--peri)); }
+html body .word .ll { background-image: linear-gradient(90deg, var(--peri), var(--lilac)); }
+html body .word .m { background-image: linear-gradient(90deg, var(--lilac), var(--mauve)); }
+html body .word .prompt { color: var(--sky); opacity: .75; }
+html body .word .spark { color: var(--mauve); }
+html body .mark .mll { color: var(--peri); }
+html body .mark .mm { color: var(--lilac); }
+
+/* small touches of the same colours */
+html body .actions .pill, html body .top .pill { background: linear-gradient(95deg, #cfe3fb, #d6daff 50%, #e4dbfb); color: #090a0e; }
+
+/* frosted glass: thin tint, strong blur, so what is behind stays visible as soft colour */
+html body .top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; pointer-events: none; background: linear-gradient(#090a0eb3, #090a0e00);
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); mask-image: linear-gradient(#000 45%, transparent); }
+html body .top nav { background: linear-gradient(170deg, #ffffff17, #ffffff08); -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(.8); backdrop-filter: blur(22px) saturate(1.8) brightness(.8); }
+html body main .try { background: linear-gradient(160deg, #ffffff14, #ffffff08); border: 1px solid #ffffff24; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+html { overflow-x: clip; }
+
+/* two layers of stars behind every page, each drifting at its own speed: the depth you feel while scrolling */
+.depth { position: fixed; left: 0; right: 0; top: 0; height: 250vh; z-index: -1; pointer-events: none; background-repeat: repeat; }
+.depth.far { opacity: .35; background-image: radial-gradient(1px 1px at 40px 60px, #c9d3ff, transparent), radial-gradient(1px 1px at 210px 190px, #fff, transparent), radial-gradient(1px 1px at 120px 310px, #c4b0f4, transparent); background-size: 330px 370px; }
+.depth.near { opacity: .6; background-image: radial-gradient(1.8px 1.8px at 90px 120px, #fff, transparent), radial-gradient(1.5px 1.5px at 380px 420px, #9cc7f5, transparent); background-size: 530px 610px; }
+@supports (animation-timeline: scroll()) {
+  .depth { animation: fall linear both; animation-timeline: scroll(root); }
+  .depth.far { --fall: -35vh; } .depth.near { --fall: -140vh; }
+  @keyframes fall { to { translate: 0 var(--fall); } }
+}
+
+/* the middle of the home page lives in the same night as the hero: drifting nebulae behind, one glass in front.
+   #main outranks the component sheets, so this is the single place the look is decided. */
+html { --glass: linear-gradient(165deg, #aab8ff1a, #aab8ff08 45%, #aab8ff05); --rim: #b9c4ff24; --moonlight: #a5b8ff; }
+.mid { position: relative; overflow: clip; isolation: isolate; }
+.heavens-mid { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.heavens-mid .neb { position: absolute; width: min(1100px, 110vw); max-width: none; opacity: .26; filter: saturate(.6); }
+.heavens-mid .neb.left { left: -34%; } .heavens-mid .neb.right { right: -34%; }
+
+html body #main .sec { padding-top: 160px; }
+html body #main .sec:not(.story):not(.qa) > header { display: block; max-width: 720px; margin-inline: auto; text-align: center; }
+html body #main .sec > header > .art, html body #main .qa .side > .art, html body #main .finale > .art, html body #main .story .art { width: min(100%, 360px); height: 144px; margin: 0 auto 32px; }
+html body #main .finale > .art { height: 236px; }
+html body #main .sec > header > p { max-width: 46ch; margin: 20px auto 0; font-size: 1.08rem; line-height: 1.65; color: #b9bed0; text-wrap: balance; }
+html body #main :is(.sec, .finale) h2 { font-size: clamp(2.5rem, 5.2vw, 4.4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.02; }
+html body #main :is(.sec, .finale) h2 span { display: block; color: transparent; background: linear-gradient(95deg, #cfe0ff, var(--moonlight) 45%, #c9b4fb); -webkit-background-clip: text; background-clip: text; padding-bottom: .08em; }
+
+/* the glass */
+html body #main :is(#try .stage, .jobs ul, .warn, .tools-table > li, .faq details, .help li, .finale, .story .shell, .ticker p) {
+  border: 1px solid var(--rim); background: var(--glass), #101117c2; -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 #ffffff17, 0 30px 60px -34px #000; border-radius: 18px; }
+
+html body #main #try .stage { margin-top: 56px; overflow: hidden; }
+html body #main #try .stage > .frame { display: none; }
+html body #main .shows button { border-radius: 12px; }
+
+html body #main .jobs ul { max-width: 1080px; margin-top: 56px; padding: 8px; }
+html body #main .jobs li { grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 20px; border: 0; border-radius: 12px; transition: background .3s; }
+html body #main .jobs li + li { border-top: 1px solid #ffffff0f; }
+html body #main .jobs li:hover { background: #a5b8ff17; }
+html body #main .jobs .arrow { display: none; }
+html body #main .jobs p.ask { font: 500 1.14rem/1.45 inherit; font-family: inherit; }
+html body #main .jobs p.ask b { margin-right: 6px; font: 600 .95rem var(--mono); }
+html body #main .jobs button { border: 1px solid var(--rim); border-radius: 10px; background: #080910b3; }
+
+html body #main .warn { display: grid; gap: 0; margin-top: 56px; overflow: hidden; }
+html body #main .warn .screen { border: 0; border-right: 1px solid var(--rim); border-radius: 0; box-shadow: none; background: radial-gradient(90% 70% at 50% 0, color-mix(in srgb, var(--c) 24%, transparent), transparent 70%); }
+html body #main .warn .risks li + li { border-top: 1px solid #ffffff12; }
+
+html body #main .tools-table { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; max-width: 1080px; margin: 56px auto 0; text-align: left; }
+html body #main .tools-table > li { padding: 28px 20px; transition: translate .3s, border-color .3s; }
+html body #main .tools-table > li:hover { translate: 0 -6px; border-color: #a5b8ff80; }
+html body #main .tools-table > li > code { display: block; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #ffffff14; font-size: 1.6rem; font-weight: 600; color: var(--moonlight); }
+html body #main .tools-table ul { list-style: none; display: grid; gap: 8px; }
+html body #main .soon-line { margin-top: 28px; text-align: center; color: #9aa0b4; font-size: .92rem; }
+
+html body #main .faq { display: grid; gap: 10px; border: 0; }
+html body #main .faq details { padding-inline: 22px; border-radius: 14px; }
+html body #main .help { gap: 10px; }
+html body #main .help li { border-radius: 14px; }
+html body #main .help li:hover { border-color: #a5b8ff66; }
+
+html body #main .finale { max-width: 920px; padding: 72px 32px 64px; border-radius: 28px; }
+
+html body #main .story li button { border-radius: 14px; border-color: transparent; }
+html body #main .story li.on button { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-color: var(--rim); background: var(--glass), #101117c2; box-shadow: inset 3px 0 0 var(--moonlight), 0 24px 40px -28px #000; }
+html body #main .ticker p { border-radius: 99px; box-shadow: none; }
+
+@media (max-width: 900px) { html body #main .warn .screen { border-right: 0; border-bottom: 1px solid var(--rim); } html body #main .tools-table { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { html body #main .sec { padding-top: 96px; } html body #main .jobs li { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
+/* one arrival for everything: it comes up out of the dark and into focus */
+.reveal { opacity: 0; translate: 0 44px; filter: blur(8px); }
+.reveal.from-top { translate: 0 -44px; }
+.reveal.in { opacity: 1; translate: 0 0; filter: none; transition: opacity .9s cubic-bezier(.2, .7, .2, 1), translate .9s cubic-bezier(.2, .7, .2, 1), filter .9s; }
+
+/* the footer mountains are the last thing on the page: the small print lies on them */
+html body footer { padding-bottom: 0; }
+.ending { position: relative; }
+.ending .scene .land { margin-bottom: 0; }
+.ending .scene::after { content: ""; position: absolute; inset: auto 0 0; height: 120px; background: linear-gradient(transparent, #090a0e 70%); }
+.ending .small-print { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; text-shadow: 0 1px 8px #000; }
+.ending .base { padding: 20px 0 22px; border: 0; color: #c3c8dc; }
+
+/* past the top of the page nothing shows through the header */
+html.scrolled body .top::before { background: linear-gradient(#090a0e 72%, #090a0e00); -webkit-backdrop-filter: none; backdrop-filter: none; mask-image: none; }
+html.scrolled body .top nav { background: #121319; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body .top nav { transition: background .35s; }
+
+/* the next section rises out of the foot of the mountains, with no empty band between them */
+
+html body #main .story { padding-top: 40px; }
+
+/* the small footer cards wear the same glass and corners as everything above */
+html body footer .handy li { border-radius: 18px; border-color: #b9c4ff24; background: linear-gradient(165deg, #aab8ff14, #aab8ff05), #101117c2; box-shadow: inset 0 1px 0 #ffffff12; }

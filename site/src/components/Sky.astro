@@ -1,0 +1,184 @@
+---
+// The night sky at the top of the home page. The pictures come from scripts/render_hero.py.
+import Install from "./Install.astro";
+import Doodle from "./Doodle.astro";
+import { answer } from "../lib/demos.js";
+
+// drawing, colour, offset from the middle, top, depth: few, and well away from the words
+const tools = [
+  ["terminal", "sky", -540, "27%", 14], ["keys", "lilac", -500, "68%", 26], ["folder", "peri", 462, "22%", 14], ["branch", "mauve", 476, "70%", 24],
+] as const;
+const says = ["find files bigger than 100MB", "what is using port 8080", "undo my last commit but keep the changes", "show free memory"].map(q => { const a = answer(q); return [`shellm ${a.q}`, a.c]; });
+// the mountain ranges, far to near: how much each stays behind as you scroll (below zero: it comes to meet you)
+const ranges = [["back", ".46", 26], ["middle", ".28", 56], ["front", ".08", 96]];
+---
+<header class="night-sky">
+  <div class="backdrop" aria-hidden="true">
+    <img class="stars-img" src="/hero/sky.webp" alt="" data-s=".7" data-depth="14" fetchpriority="high">
+    <img class="moon" src="/hero/moon.webp" alt="" data-s=".14" data-depth="34">
+    <i class="shoot"></i><i class="shoot two"></i>
+    {ranges.map(([name, lag, depth]) => <img class={`ridge ${name}`} src={`/hero/${name}.webp`} alt="" data-s={lag} data-depth={depth} data-zoom={{ back: ".05", middle: ".12", front: ".22" }[name]}>)}
+    <img class="ridge mist" src="/hero/mist.webp" alt="" data-s=".14" data-depth="70">
+  </div>
+
+  <div class="tools" aria-hidden="true">
+    {tools.map(([name, colour, x, y, depth]) => <span style={`left:calc(50% + ${x}px);top:${y};--in:${x < 0 ? 240 : -240}px`} data-out={x < 0 ? -1 : 1} data-depth="20" data-s=".14"><Doodle name={name} class={colour} /></span>)}
+  </div>
+
+  <div class="pieces" aria-hidden="true">
+    <span class="note ask" style="--in:240px" data-out="-1" data-depth="20" data-s=".14"><svg class="ink" viewBox="0 0 160 70" preserveAspectRatio="none"><path d="M5 4 C50 2 108 6 156 3 C159 20 154 48 157 66 C110 69 52 64 4 67 C2 50 6 22 3 3" vector-effect="non-scaling-stroke"/><path d="M9 7 C60 5 100 4 148 7 M10 64 C62 66 104 62 150 64" vector-effect="non-scaling-stroke"/></svg>what is using port 8080?</span>
+    <span class="note cmd" style="--in:-240px" data-out="1" data-depth="20" data-s=".14"><svg class="ink" viewBox="0 0 160 70" preserveAspectRatio="none"><path d="M5 4 C50 2 108 6 156 3 C159 20 154 48 157 66 C110 69 52 64 4 67 C2 50 6 22 3 3" vector-effect="non-scaling-stroke"/><path d="M9 7 C60 5 100 4 148 7 M10 64 C62 66 104 62 150 64" vector-effect="non-scaling-stroke"/></svg><code>lsof -i :8080</code></span>
+    <span class="bit plane" style="--in:-240px" data-out="1" data-depth="20" data-s=".14"><Doodle name="plane" class="sky" /></span>
+    <span class="bit s1" style="--in:240px" data-out="-1" data-depth="20" data-s=".14"><Doodle name="spark" class="warm" /></span>
+    <span class="bit s2" style="--in:-240px" data-out="1" data-depth="20" data-s=".14"><Doodle name="spark" class="mauve" /></span>
+  </div>
+  <div class="title">
+    <a class="chip" href="/changelog/">✦ Version 0.5.2 is out</a>
+    <h1 aria-label="shellm">
+      <svg class="prompt-mark" viewBox="0 0 40 64" aria-hidden="true"><path pathLength="1" d="M8 12 L31 32 L8 52" /></svg>
+      <span class="word" aria-hidden="true">shellm</span>
+      <svg class="net-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path pathLength="1" d="M10 46 L28 24 L50 36 L52 10 L28 24 M10 46 L50 36" />
+        <circle cx="10" cy="46" r="4.5" /><circle cx="28" cy="24" r="6" /><circle cx="50" cy="36" r="4.5" /><circle cx="52" cy="10" r="5" />
+      </svg>
+    </h1>
+    <p class="what">Say it in plain English. Get the command.</p>
+    <div class="term" data-says={JSON.stringify(says)}>
+      <svg class="ink" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M12 7 C170 3 420 11 588 6 C597 40 591 120 595 192 C430 197 190 190 9 195 C4 140 10 60 6 9" vector-effect="non-scaling-stroke"/>
+        <path d="M18 11 C220 8 390 6 581 10 M591 30 C595 90 589 130 591 182 M15 190 C200 194 380 187 570 192" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <p class="line"><b aria-hidden="true">$</b><code class="typed">{says[0][0]}</code><i aria-hidden="true"></i></p>
+      <p class="foot"><span>It lands on your prompt. Press Enter to run it.</span><button type="button" aria-pressed="false">Pause</button></p>
+    </div>
+    <Install />
+    <ul class="facts">
+      {[["lock", "Never runs anything"], ["unplugged", "Works offline"], ["alert", "Warns before risky commands"]].map(([icon, text]) => <li><Doodle name={icon} />{text}</li>)}
+    </ul>
+    <p class="soon-note">Free and open source. Linux today, Windows and macOS coming soon.</p>
+  </div>
+</header>
+
+<script>
+  // types a shellm sentence on the prompt, then puts the command in its place. Slowly, one after another.
+  const term = document.querySelector<HTMLElement>(".term")!;
+  // drawing, colour, offset from the middle, top, depth: few, and well away from the words
+const tools = [
+  ["terminal", "sky", -540, "27%", 14], ["keys", "lilac", -500, "68%", 26], ["folder", "peri", 462, "22%", 14], ["branch", "mauve", 476, "70%", 24],
+] as const;
+const says: [string, string][] = JSON.parse(term.dataset.says!);
+  const typed = term.querySelector<HTMLElement>(".typed")!, note = term.querySelector<HTMLElement>(".foot span")!;
+  const pause = term.querySelector<HTMLButtonElement>("button")!;
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  let paused = false;
+  const hold = async () => { while (paused) await wait(150); };
+  const rest = async (ms: number) => { await wait(ms); await hold(); };
+  async function tour() {
+    for (let i = 0; ; i = (i + 1) % says.length) {
+      const [q, c] = says[i];
+      term.classList.remove("done"); note.textContent = "You say what you want.";
+      for (let k = 0; k <= q.length; k++) { await hold(); typed.textContent = q.slice(0, k); await wait(115); }
+      await rest(2200);
+      term.classList.add("swap"); await rest(350);
+      typed.textContent = c; term.classList.replace("swap", "done"); note.textContent = "It lands on your prompt. Press Enter to run it.";
+      await rest(6000);
+    }
+  }
+  pause.onclick = () => { paused = !paused; pause.textContent = paused ? "Play" : "Pause"; pause.setAttribute("aria-pressed", String(paused)); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { typed.textContent = says[0][1]; term.classList.add("done"); pause.hidden = true; } else tour();
+</script>
+
+<style is:global>
+  /* reaches up behind the floating header */
+  .night-sky { position: relative; margin-top: -72px; min-height: max(700px, 100svh); display: flex; flex-direction: column; justify-content: center; overflow: hidden; color: #fff; }
+  .night-sky .backdrop { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
+  .night-sky .backdrop img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+  .night-sky .stars-img { left: -30px; top: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; object-position: 30% 0; }
+  .night-sky .moon { top: 13%; left: max(5%, calc(50% - 560px)); width: 104px; filter: drop-shadow(0 0 28px #aebcff66); }
+  .night-sky .ridge { left: -60px; width: calc(100% + 120px); bottom: 0; height: max(52svh, calc((100vw + 120px) * .25)); object-fit: cover; object-position: 50% 100%; transform-origin: 50% 100%; }
+  .night-sky .ridge.mist { height: 300px; opacity: .75; animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+  .night-sky .shoot { position: absolute; top: 14%; left: 80%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, #fff0); rotate: -28deg; opacity: 0; animation: shoot 8s linear infinite; pointer-events: none; }
+  .night-sky .shoot.two { top: 26%; left: 34%; animation-delay: 4.2s; }
+  @keyframes shoot { 0% { translate: 0 0; opacity: 0; } 3% { opacity: .9; } 12% { translate: -260px 138px; opacity: 0; } 100% { translate: -260px 138px; opacity: 0; } }
+  .night-sky .title { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(100% - 40px, 640px); margin-inline: auto; padding-block: 96px 56px; }
+  .night-sky .chip { padding: 5px 16px; border: 1px solid #ffffff40; border-radius: 99px; font-size: .8rem; font-weight: 500; text-decoration: none; transition: background .2s; }
+  .night-sky .chip:hover { background: #ffffff14; }
+  .night-sky h1 { font-size: clamp(3.8rem, 10vw, 6.2rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; margin-top: 14px; text-shadow: 0 12px 40px #000c; }
+  .night-sky .what { margin-top: 12px; font-size: clamp(1.25rem, 2.8vw, 1.7rem); font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
+  .term { width: 100%; margin-block: 30px 20px; text-align: left; border-radius: 18px; border: 1px solid #ffffff2b; background: #090a0eb3; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 30px 60px -30px #000; }
+  .term.done .line code { color: #c4b0f4; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term .line { display: flex; align-items: center; min-height: 76px; padding: 18px 26px; font-size: clamp(1rem, 2.6vw, 1.35rem); }
+  .term .line .typed { min-width: 0; transition: opacity .3s, translate .3s; }
+  .term.swap .typed { opacity: 0; translate: 0 -8px; }
+  html body .night-sky .term.done .typed { color: #c4b0f4; font-weight: 600; }
+  .term .line b { margin-right: 12px; color: #9cc7f5; font-family: var(--mono); }
+  .term code { font-size: 1em; overflow-wrap: anywhere; }
+  .term .line i { flex: none; display: inline-block; width: .5em; height: 1.15em; margin-left: 4px; vertical-align: text-bottom; background: #a9b4ff; animation: blink 1.1s steps(1) infinite; }
+  .term .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 52px; padding: 10px 14px 10px 24px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--soft); }
+  .term button { min-height: 30px; margin-left: auto; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 99px; background: none; font-size: .78rem; color: var(--ink); }
+  .term button:hover { border-color: #a9b4ff; }
+  .night-sky .soon-note { margin-top: 16px; font-size: .84rem; color: #d6d8e0; text-shadow: 0 1px 8px #000; }
+  /* a card drawn by hand: dark, see-through, inked twice around the edge */
+  .term { position: relative; }
+  html body .night-sky .term { border: 0; }
+  .term .ink { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #c9ccd8; stroke-width: 1.4; stroke-linecap: round; opacity: .65; pointer-events: none; }
+  .term > p { position: relative; }
+  html body .night-sky .term .foot { border-top: 0; }
+  .night-sky .facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+  .night-sky .facts li { display: flex; align-items: center; gap: 9px; padding: 8px 15px 8px 12px; border: 1px solid #ffffff1f; border-radius: 99px; background: #0b0c11b3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .84rem; color: #e3e5ee; }
+  .night-sky .facts .doodle { width: 22px; }
+  .night-sky h1 { display: flex; align-items: center; justify-content: center; gap: .16em; text-shadow: none; }
+  .night-sky h1 .word { padding-right: .06em; background: linear-gradient(95deg, #9cc7f5 5%, #fff 48%, #c4b0f4 95%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 12px 24px #000c); }
+  .night-sky h1 svg { flex: none; width: .66em; height: .66em; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .night-sky h1 .prompt-mark { width: .42em; stroke: #9cc7f5; stroke-width: 9; filter: drop-shadow(0 0 10px #9cc7f580); }
+  .night-sky h1 .net-mark { stroke: #c4b0f4; stroke-width: 2.5; filter: drop-shadow(0 0 8px #c4b0f4a0); }
+  .night-sky h1 .net-mark circle { fill: #e9e0ff; stroke: none; }
+  .night-sky .install { width: min(100%, 560px); text-align: left; }
+  @media (max-width: 720px) { .night-sky { margin-top: -68px; } .night-sky .title { padding-top: 96px; } .night-sky .moon { top: 80px; left: auto; right: 14px; width: 44px; } .night-sky .ridge { height: 42svh; } .night-sky .ridge.mist { height: 200px; } }
+
+  .night-sky .pieces > span { position: absolute; }
+  .night-sky .note .ink { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #c9ccd8; stroke-width: 1.4; stroke-linecap: round; opacity: .65; }
+  .night-sky .note { display: block; width: 164px; padding: 20px 14px; text-align: center; border-radius: 10px; font-size: .9rem; line-height: 1.45; background: #090a0eb3; box-shadow: 0 18px 28px -16px #000; }
+  .night-sky .note code { font-size: .9rem; color: #c4b0f4; }
+  .night-sky .note.ask { left: calc(50% - 530px); top: 46%; rotate: -4deg; color: #e6e8f0; }
+  .night-sky .note.cmd { left: calc(50% + 366px); top: 49%; rotate: 3deg; }
+  .night-sky .bit .doodle { filter: drop-shadow(0 6px 10px #000c); }
+  .night-sky .bit.plane { left: calc(50% + 270px); top: 13%; width: 84px; }
+  .night-sky .bit.plane .doodle { animation: float 9s ease-in-out infinite alternate; }
+  .night-sky .bit.s1 { left: calc(50% - 330px); top: 20%; width: 28px; }
+  .night-sky .bit.s2 { left: calc(50% + 350px); top: 37%; width: 22px; }
+  @media (max-width: 1199px) { .night-sky .pieces { display: none; } }
+  .night-sky .tools span { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 92px; }
+  .night-sky .tools .doodle { width: 76px; animation: float 7s ease-in-out infinite alternate; filter: drop-shadow(0 6px 10px #000c); }
+  .night-sky .tools span:nth-child(even) .doodle { animation-delay: -3.5s; }
+  @keyframes float { from { translate: 0 -6px; rotate: -4deg; } to { translate: 0 6px; rotate: 3deg; } }
+  @media (max-width: 1199px) { .night-sky .tools { display: none; } }
+  /* the entrance: the ranges rise, the moon climbs and the words come up in turn */
+  @media (prefers-reduced-motion: no-preference) {
+    .night-sky :is(.chip, h1, .what, .term, .install, .facts, .soon-note) { animation: come 1s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .night-sky h1 svg path { stroke-dasharray: 1; animation: draw .9s cubic-bezier(.4, 0, .2, 1) .5s backwards; }
+    .night-sky h1 .net-mark circle { animation: fire 2.4s ease-in-out 1.2s infinite backwards; }
+    .night-sky h1 circle:nth-of-type(2) { animation-delay: 1.6s; } .night-sky h1 circle:nth-of-type(3) { animation-delay: 2s; } .night-sky h1 circle:nth-of-type(4) { animation-delay: 2.4s; }
+    @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes fire { 0%, 40%, 100% { opacity: .55; } 15% { opacity: 1; } }
+    .night-sky h1 { animation-delay: .08s; } .night-sky .what { animation-delay: .18s; } .night-sky .term { animation-delay: .32s; }
+    .night-sky .facts { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+  .night-sky .facts li { display: flex; align-items: center; gap: 9px; padding: 8px 15px 8px 12px; border: 1px solid #ffffff1f; border-radius: 99px; background: #0b0c11b3; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .84rem; color: #e3e5ee; }
+  .night-sky .facts .doodle { width: 22px; }
+  .night-sky .install { animation-delay: .46s; } .night-sky .facts { animation-delay: .54s; } .night-sky .soon-note { animation-delay: .62s; }
+    .night-sky .ridge:not(.mist) { animation: rise 1.6s cubic-bezier(.2, .7, .2, 1) backwards; } .night-sky .ridge.middle { animation-delay: .12s; } .night-sky .ridge.front { animation-delay: .24s; }
+    .night-sky .moon { animation: rise 2s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .night-sky :is(.tools, .pieces) > span { animation: fly 1.5s cubic-bezier(.2, .7, .2, 1) .35s backwards; }
+    @keyframes fly { from { opacity: 0; transform: translateX(var(--in, 0)) scale(.4); } }
+    @keyframes come { from { opacity: 0; transform: translateY(34px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(160px); } }
+  }
+</style>
+<style is:global>
+  /* the demo sits in the middle of the screen; equal boxes either side keep the name exactly above it */
+  html body .night-sky h1 svg:is(.prompt-mark, .net-mark) { width: .56em; }
+  html body .night-sky h1 .word { padding-inline: .03em; }
+  @media (min-width: 801px) { html body .night-sky .title { padding-bottom: clamp(56px, 100svh - 744px, 156px); } }
+</style>

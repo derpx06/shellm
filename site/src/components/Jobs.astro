@@ -7,6 +7,7 @@ const icons = {
   Apps: "M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9",
   Git: "M6 8.500v7M18 8.500c0 5-12 3-12 7M6 8.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5M18 8.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5M6 20.500a2.500 2.500 0 1 0 0-5a2.500 2.500 0 0 0 0 5",
   Docker: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  System: "M4 5h16v11H4zM9 20h6M12 16v4",
   Zip: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 4h18v4H3zM10 12h4",
 };
 const jobs = [
@@ -19,39 +20,32 @@ const jobs = [
 ].map(([title, q]) => ({ title, ...answer(q) }));
 ---
 <div class="jobs">
-  <div class="view">
-    <div class="track">
-      {[false, true].map(copy => <div aria-hidden={copy ? "true" : undefined} class:list={[{ again: copy }]}>
-        {jobs.map(j => <article class="glass">
-          <p class="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[j.title]} /></svg>{j.title}</p>
-          <p class="ask">{j.q}</p>
-          <button type="button" data-cmd={j.c} aria-label={`Copy command: ${j.c}`} tabindex={copy ? -1 : undefined}><code>{j.c}</code><span aria-live="polite">Copy</span></button>
-        </article>)}
-      </div>)}
-    </div>
-  </div>
-  <p class="key"><kbd>Alt</kbd><kbd>E</kbd> Or type it on your prompt and press these.</p>
+  <ul>
+    {jobs.map(j => <li>
+      <span class="title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[j.title]} /></svg>{j.title}</span>
+      <p class="ask"><b class="cli">shellm</b> {j.q}</p>
+      <span class="arrow" aria-hidden="true">→</span>
+      <button type="button" data-cmd={j.c} aria-label={`Copy command: ${j.c}`}><code>{j.c}</code><span aria-live="polite">Copy</span></button>
+    </li>)}
+  </ul>
+  <p class="key">Or type only the words on your prompt and press <kbd>Alt</kbd><kbd>E</kbd></p>
 </div>
 <style>
-  .view { overflow: hidden; padding-block: 6px; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .track { display: flex; width: max-content; animation: slide 45s linear infinite; }
-  .track > div { display: flex; gap: 20px; padding-right: 20px; }
-  .view:hover .track, :global(body.paused) .track { animation-play-state: paused; }
-  @keyframes slide { to { transform: translateX(-50%); } }
-  article { display: flex; flex-direction: column; width: 320px; padding: 26px 26px 20px; border-radius: 24px; text-align: left; -webkit-backdrop-filter: none; backdrop-filter: none; transition: border-color .25s; }
-  article:hover { border-color: #ffffff40; }
-  .title { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
-  svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; }
-  .ask { color: var(--soft); font-size: .88rem; margin-block: 20px 22px; min-height: 3.3em; }
-  button { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; min-height: 58px; padding: 14px 0 0; background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
-  code { font-size: .8rem; overflow-wrap: anywhere; min-width: 0; }
-  button span { flex: none; font-size: .74rem; color: var(--soft); transition: color .2s; } button:hover span { color: var(--ink); }
-  .key { margin-top: 36px; color: var(--soft); font-size: .9rem; }
-  kbd { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 8px; font: 500 .78rem var(--mono); color: var(--ink); background: linear-gradient(#ffffff1c, #ffffff08); border: 1px solid #ffffff1f; box-shadow: 0 2px 0 #00000080; }
-  /* keyboard users and people who turn motion off get a row they can scroll */
-  .view:has(:focus-visible) { overflow-x: auto; mask-image: none; } .view:has(:focus-visible) .track { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .view { overflow-x: auto; mask-image: none; } .again { display: none !important; } }
-  @media (max-width: 620px) { article { width: 264px; } }
+  /* one clear list: what you say on the left, what you get on the right */
+  ul { list-style: none; max-width: 1080px; margin-inline: auto; text-align: left; border: 1px solid #ffffff24; border-radius: 24px; background: linear-gradient(160deg, #ffffff12, #ffffff07); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+  li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 24px minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 28px; }
+  li + li { border-top: 1px solid var(--line); }
+  .title { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: #b4b7c4; }
+  svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ask { font: 400 .92rem/1.7 var(--mono); }
+  .arrow { color: var(--soft); }
+  button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px 10px 18px; border: 1px solid var(--line-2); border-radius: 12px; background: #090a0ecc; text-align: left; transition: border-color .2s; }
+  button:hover { border-color: #a9b4ff; }
+  code { font-size: .92rem; color: #c4b0f4; overflow-wrap: anywhere; min-width: 0; }
+  button span { flex: none; font-size: .76rem; color: var(--soft); } button:hover span { color: var(--ink); }
+  .key { margin-top: 32px; color: var(--soft); font-size: .92rem; }
+  kbd { display: inline-block; margin-left: 6px; padding: 3px 10px; border-radius: 8px; font: 500 .78rem var(--mono); color: var(--ink); background: #ffffff12; border: 1px solid #ffffff1f; box-shadow: 0 2px 0 #00000080; }
+  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 20px; } .arrow { display: none; } }
 </style>
 <script>
   document.querySelectorAll<HTMLButtonElement>("[data-cmd]").forEach(b => (b.onclick = async () => {

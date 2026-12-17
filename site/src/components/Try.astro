@@ -1,0 +1,120 @@
+---
+// A playground that replays real recorded answers. It never invents one: an unrecorded request says so.
+import data from "../data/demos.json";
+import { DISTROS, MARK } from "../lib/demos.js";
+const answers = data.answers.map(a => ({ q: a.request, d: a.distro, each: a.per_distro, c: a.command, risk: a.risk, why: a.why.join("; ") }));
+---
+<div class="try glass" data-answers={JSON.stringify(answers)} data-marks={JSON.stringify(MARK)}>
+  <div class="head">
+    <div class="os" role="group" aria-label="Your Linux">
+      {DISTROS.map(([id, name]) => <button type="button" data-os={id} aria-pressed={id === "arch" ? "true" : "false"}>{name}</button>)}
+    </div>
+  </div>
+  <form autocomplete="off">
+    <label class="sr" for="ask">Describe what you want to do</label>
+    <span aria-hidden="true">$ shellm</span>
+    <input id="ask" name="ask" type="text" placeholder="say what you want" spellcheck="false" autocapitalize="off" enterkeyhint="go" />
+    <button type="submit" aria-label="Show the command">↵</button>
+  </form>
+  <div class="out" aria-live="polite">
+    <p class="why"></p>
+    <div class="row"><span aria-hidden="true">$</span><code></code><button type="button" class="copy">Copy</button></div>
+    <p class="note"></p>
+  </div>
+  <div class="ideas" role="group" aria-label="Recorded requests"></div>
+</div>
+<p class="fine">Recorded answers from the real model. This page does not run it, and nothing here runs your commands.</p>
+<style is:global>
+  .try { width: 100%; max-width: 880px; margin-inline: auto; border-radius: 22px; text-align: left; overflow: hidden; }
+  .try button { background: none; border: 1px solid transparent; border-radius: 99px; color: var(--soft); transition: color .2s, border-color .2s, background .2s; }
+  .try button:hover { color: var(--ink); }
+  .try .head { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .try .os { display: flex; flex-wrap: wrap; gap: 4px; }
+  .try .os button { padding: 5px 13px; font-size: .8rem; }
+  .try .os button[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--line-2); }
+  .try form, .try .row { display: flex; align-items: center; gap: 12px; font-family: var(--mono); }
+  .try form { padding: 22px 24px; border-bottom: 1px solid var(--line); }
+  .try form span, .try .row span { color: var(--soft); white-space: nowrap; }
+  .try input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; caret-color: var(--accent); }
+  .try form:focus-within { background: #a9b4ff0d; box-shadow: inset 2px 0 0 var(--accent); }
+  .try form button { width: 38px; height: 34px; border-color: var(--line-2); border-radius: 8px; }
+  .try .out { padding: 22px 24px; min-height: 148px; }
+  .try .why { min-height: 1.65em; margin-bottom: 8px; font: 400 .82rem/1.65 var(--mono); }
+  .try .row code { flex: 1; min-width: 0; font-size: clamp(1.05rem, 2.6vw, 1.5rem); color: var(--accent); overflow-wrap: anywhere; }
+  .try .row code mark { background: #a9b4ff26; color: var(--ink); border-radius: 4px; padding: 0 .25em; }
+  .try .row .copy { padding: 5px 14px; border-color: var(--line-2); font: 400 .78rem var(--sans); }
+  .try .note { margin-top: 12px; min-height: 1.65em; font-size: .84rem; color: var(--soft); }
+  .try .ideas { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 22px; }
+  .try .ideas button { padding: 6px 13px; font-size: .8rem; border-color: var(--line); }
+  .try .none .row { visibility: hidden; }
+  .fine { font-size: .8rem; color: var(--soft); }
+  @media (max-width: 520px) { .try form { padding: 18px 16px; gap: 8px; font-size: .9rem; } .try .out { padding: 18px 16px; } .try .ideas { padding: 0 16px 18px; } }
+</style>
+<script>
+  type A = { q: string; d: string; each: boolean; c: string; risk: "red" | "yellow" | "change" | "safe"; why: string };
+  const root = document.querySelector<HTMLElement>(".try")!;
+  const all: A[] = JSON.parse(root.dataset.answers!);
+  const marks = JSON.parse(root.dataset.marks!);
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const input = $<HTMLInputElement>("input"), out = $(".out"), why = $(".why"), code = $(".row code"), note = $(".note"), ideas = $(".ideas"), copy = $<HTMLButtonElement>(".copy");
+  const names = [...new Set(all.map(a => a.q))];
+  const first = [...ideas.parentElement!.querySelectorAll("[data-os]")] as HTMLButtonElement[];
+  const starters = ["install htop", "what is using port 8080", "delete everything in build", "undo my last commit but keep the changes", "find files bigger than 100MB"];
+  let os = "arch", shown = "", timer = 0;
+  const clean = (s: string) => s.toLowerCase().replace(/^\s*shellm\s+/, "").replace(/\s+/g, " ").trim();
+  const find = (q: string) => all.find(a => clean(a.q) === clean(q) && (!a.each || a.d === os));
+
+  // the command types itself; a gap the user has to fill is highlighted
+  function type(text: string) {
+    clearInterval(timer);
+    const paint = (s: string) => code.replaceChildren(...s.split(/(␣|<[^<>]*>)/).filter(Boolean).map(part => {
+      if (!/^(␣|<[^<>]*>)$/.test(part)) return part;
+      const m = document.createElement("mark"); m.textContent = part; return m;
+    }));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return paint(text);
+    let n = 0;
+    timer = window.setInterval(() => { paint(text.slice(0, (n += 2))); if (n >= text.length) clearInterval(timer); }, 22);
+  }
+  function show(a: A) {
+    shown = a.c; out.classList.remove("none");
+    why.textContent = a.why ? `${marks[a.risk]} ${a.why}` : ""; why.className = `why ${a.risk}`;
+    note.textContent = /␣|<[^<>]*>/.test(a.c) ? "You did not name it, so shellm leaves a gap for you to fill." : a.each ? "The answer depends on your Linux. Try another one above." : "It waits on your prompt until you press Enter.";
+    type(a.c);
+  }
+  // suggestions narrow as you type
+  function suggest() {
+    const words = clean(input.value).split(" ").filter(Boolean);
+    const hits = words.length && !names.some(n => clean(n) === clean(input.value)) ? names.filter(n => words.every(w => clean(n).includes(w))) : starters;
+    ideas.replaceChildren(...(hits.length ? hits : starters).slice(0, 6).map(n => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = n;
+      b.onclick = () => { input.value = n; show(find(n)!); suggest(); };
+      return b;
+    }));
+    return hits;
+  }
+  $<HTMLFormElement>("form").onsubmit = e => {
+    e.preventDefault();
+    if (!clean(input.value)) return input.focus();
+    const exact = find(input.value), hits = suggest();
+    const a = exact ?? (hits.length === 1 && hits !== starters ? find(hits[0]) : undefined);
+    if (a) { input.value = a.q; show(a); suggest(); return; }
+    clearInterval(timer); shown = ""; out.classList.add("none"); why.textContent = ""; why.className = "why";
+    note.textContent = hits.length ? "Pick one of the recorded requests below." : "No recording for that one. Install shellm to ask anything, or try one below.";
+  };
+  input.oninput = () => suggest();
+  first.forEach(b => (b.onclick = () => {
+    os = b.dataset.os!; first.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    const a = find(input.value || "install htop"); if (a) { input.value = a.q; show(a); }
+  }));
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(shown); copy.textContent = "Copied"; } catch { copy.textContent = "Select it"; }
+    setTimeout(() => (copy.textContent = "Copy"), 1600);
+  };
+  // the example buttons beside the playground
+  document.querySelectorAll<HTMLButtonElement>("[data-show]").forEach(b => (b.onclick = () => {
+    if (b.dataset.on) root.querySelector<HTMLButtonElement>(`[data-os="${b.dataset.on}"]`)!.click();
+    input.value = b.dataset.show!; show(find(input.value)!); suggest();
+    if (root.getBoundingClientRect().top > innerHeight * .6) root.scrollIntoView({ block: "center" });
+  }));
+  suggest(); input.value = "install htop"; show(find("install htop")!);
+</script>

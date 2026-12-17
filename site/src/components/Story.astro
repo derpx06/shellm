@@ -1,0 +1,100 @@
+---
+// How it works, playing by itself: the sentence is typed, becomes a command, Enter is pressed, and round again.
+import Doodle from "./Doodle.astro";
+import Art from "./Art.astro";
+import { answer } from "../lib/demos.js";
+const a = answer("find files bigger than 100MB");
+const steps = [
+  ["pencil", "sky", "Say what you want", "Type shellm and then everyday words. No flags to remember."],
+  ["terminal", "peri", "Get one command", "A small model on your machine writes it. Nothing has run yet."],
+  ["enter", "lilac", "Read it, press Enter", "It waits on your prompt. Change it first if you like."],
+];
+---
+<section class="story sec" id="how" data-q={`shellm ${a.q}`} data-c={a.c}>
+  <header><Art name="how" /><h2>How it <span>works.</span></h2><p>You describe the job. shellm writes the command. You decide whether to run it.</p></header>
+  <div class="wrap board">
+    <ol>
+      {steps.map(([icon, colour, title, text], i) => <li class:list={{ on: i === 2 }}><button type="button"><Doodle name={icon} class={colour} /><span><b>{title}</b><em>{text}</em></span><i class="timer"></i></button></li>)}
+    </ol>
+    <div class="shell" data-step="2">
+      <p class="bar"><i></i><i></i><i></i><span>your terminal</span></p>
+      <p class="prompt"><b>$</b> <code>{a.c}</code><u></u></p>
+      <p class="out" aria-hidden="true">./Videos/talk.mp4<br>./Downloads/distro.iso<br>./backups/photos.tar</p>
+      <p class="hint" data-hints={JSON.stringify(["You type it in plain English.", "shellm replaces your words with the command.", "Yours to read. Nothing runs until you press Enter.", "Now it runs, because you said so."])}></p>
+      <p class="enter"><kbd>Enter ⏎</kbd></p>
+    </div>
+  </div>
+</section>
+<script>
+  const story = document.querySelector<HTMLElement>(".story")!;
+  const items = [...story.querySelectorAll("li")], shell = story.querySelector<HTMLElement>(".shell")!;
+  const code = shell.querySelector("code")!, hint = shell.querySelector<HTMLElement>(".hint")!;
+  const q = story.dataset.q!, c = story.dataset.c!, hints: string[] = JSON.parse(hint.dataset.hints!);
+  const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+  let turn = 0, visible = false;
+  const show = (step: number, ms: number) => {
+    items.forEach((li, i) => { li.classList.toggle("on", i === step); li.style.setProperty("--ms", `${ms}ms`); });
+    shell.dataset.step = String(step); hint.textContent = hints[step];
+  };
+  // plays the three acts from the one asked for; a newer call (a click) makes the older one stop
+  async function play(from: number) {
+    const mine = ++turn;
+    const rest = async (ms: number) => { await wait(ms); while (!visible && mine === turn) await wait(300); return mine === turn; };
+    for (let step = from; ; step = 0) {
+      if (step <= 0) {
+        shell.classList.remove("ran", "pressed"); code.textContent = ""; show(0, q.length * 75 + 1600);
+        for (let k = 1; k <= q.length; k++) { if (!await rest(75)) return; code.textContent = q.slice(0, k); }
+        if (!await rest(1600)) return;
+      }
+      if (step <= 1) {
+        shell.classList.remove("ran", "pressed"); show(1, c.length * 45 + 2000); code.textContent = "";
+        if (!await rest(500)) return;
+        for (let k = 1; k <= c.length; k++) { if (!await rest(45)) return; code.textContent = c.slice(0, k); }
+        if (!await rest(1500)) return;
+      }
+      shell.classList.remove("ran", "pressed"); code.textContent = c; show(2, 6200);
+      if (!await rest(2400)) return;
+      shell.classList.add("pressed");
+      if (!await rest(450)) return;
+      shell.classList.replace("pressed", "ran"); hint.textContent = hints[3];
+      if (!await rest(3400)) return;
+    }
+  }
+  items.forEach((li, i) => li.querySelector("button")!.onclick = () => play(i));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { show(2, 0); shell.classList.add("ran"); }
+  else { new IntersectionObserver(([e]) => visible = e.isIntersecting, { threshold: .25 }).observe(shell); play(0); }
+</script>
+<style is:global>
+  .story header { text-align: center; }
+  .story .board { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: stretch; max-width: 1080px; margin: 56px auto 0; }
+  .story ol { list-style: none; display: grid; gap: 14px; }
+  .story li button { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; width: 100%; height: 100%; padding: 22px 24px; border: 1px solid transparent; border-radius: 14px; background: none; text-align: left; cursor: pointer; opacity: .55; transition: opacity .4s, background .4s, border-color .4s, translate .4s; }
+  .story li button:hover { opacity: .85; }
+  .story li.on button { opacity: 1; translate: 10px 0; }
+  .story li .timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--flow); }
+  .story li.on .timer { animation: fill var(--ms, 0ms) linear forwards; }
+  @keyframes fill { to { width: 100%; } }
+  .story li .doodle { flex: none; width: 46px; }
+  .story li.on .doodle { animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -5px; rotate: -5deg; } }
+  .story li b { display: block; font-weight: 600; font-size: 1.14rem; color: var(--ink); }
+  .story li em { display: block; margin-top: 4px; font-style: normal; font-size: .92rem; line-height: 1.55; color: #b9bed0; }
+  .story .shell { display: flex; flex-direction: column; min-height: 390px; overflow: hidden; text-align: left; }
+  .story .bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #ffffff14; font-size: .8rem; color: #8f93a5; }
+  .story .bar i { width: 11px; height: 11px; border-radius: 50%; background: #3b4266; }
+  .story .bar i:first-of-type { background: #ff8f9a; } .story .bar i:nth-of-type(2) { background: #e8b56a; } .story .bar i:nth-of-type(3) { background: #8fdcb0; }
+  .story .bar span { margin-left: 8px; }
+  .story .prompt { display: flex; align-items: center; min-height: 112px; padding: 26px 28px 8px; font: 500 clamp(1.1rem, 2.4vw, 1.7rem) var(--mono); }
+  .story .prompt b { flex: none; margin-right: 14px; color: #9cc7f5; }
+  .story .prompt code { min-width: 0; font-size: 1em; overflow-wrap: anywhere; }
+  .story .shell:not([data-step="0"]) code { color: #c4b0f4; }
+  .story .prompt u { flex: none; width: .5em; height: 1.1em; margin-left: 4px; background: #a9b4ff; animation: blink 1.1s steps(1) infinite; }
+  .story .out { flex: 1; min-height: 6em; padding: 0 28px; font: 400 .92rem/1.9 var(--mono); color: #9aa3c4; opacity: 0; translate: 0 10px; transition: opacity .5s, translate .5s; }
+  .story .shell.ran .out { opacity: 1; translate: 0 0; }
+  .story .hint { min-height: 3em; padding: 8px 28px 0; color: #b9bed0; font-size: .95rem; }
+  .story .enter { padding: 4px 28px 26px; }
+  .story kbd { display: inline-block; padding: 10px 20px; border: 1px solid var(--line-2); border-bottom-width: 4px; border-radius: 12px; font: 600 .95rem var(--mono); color: #6f7596; transition: translate .2s, color .3s, box-shadow .3s, border-color .3s; }
+  .story [data-step="2"] kbd { color: #fff; border-color: #c4b0f4; box-shadow: 0 0 32px #a9b4ff80; }
+  .story .pressed kbd { translate: 0 4px; border-bottom-width: 1px; background: #a9b4ff40; }
+  @media (max-width: 860px) { .story .board { grid-template-columns: minmax(0, 1fr); margin-top: 36px; } .story .shell { order: -1; min-height: 340px; } .story li.on button { translate: none; } .story .prompt, .story .out, .story .hint, .story .enter { padding-inline: 18px; } }
+</style>

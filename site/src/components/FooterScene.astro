@@ -1,0 +1,94 @@
+---
+// The end of the page: the night settles over your own machine. Each drawing stands for something shellm promises.
+import Doodle from "./Doodle.astro";
+const promises = [
+  ["laptop", "lilac", "Runs on your machine", "The model is a file on your own disk."],
+  ["unplugged", "sky", "Works offline", "Pull the cable. It still answers."],
+  ["lock", "mauve", "Stays private", "Your words never leave the computer."],
+];
+---
+<div class="scene">
+  <img class="heavens" src="/hero/sky.webp" alt="" loading="lazy" data-rise="120" data-depth="6">
+  <img class="moon" src="/hero/moon.webp" alt="" loading="lazy" data-rise="200" data-depth="30">
+  <ul class="promises">
+    {promises.map(([name, colour, title, line]) => <li><Doodle name={name} class={colour} /><b>{title}</b><p>{line}</p></li>)}
+  </ul>
+  <div class="land">
+    <img class="range back" src="/hero/back.webp" alt="" loading="lazy" data-rise="90" data-depth="26">
+  <div class="word" data-rise="260" data-depth="40" role="img" aria-label="shellm: a shell and a language model in one">
+    <svg class="prompt" viewBox="0 0 24 40"><path d="M5 5l15 15L5 35" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b class="she">she</b><b class="ll">ll</b><b class="m">m</b>
+    <svg class="spark" viewBox="0 0 40 40"><path d="M20 0C22 12 28 18 40 20C28 22 22 28 20 40C18 28 12 22 0 20C12 18 18 12 20 0Z" fill="currentColor"/></svg>
+  </div>
+    <img class="range middle" src="/hero/middle.webp" alt="" loading="lazy" data-rise="150" data-depth="60">
+    <img class="range front" src="/hero/front.webp" alt="" loading="lazy" data-rise="50" data-depth="110">
+    <img class="range mist" src="/hero/mist.webp" alt="" loading="lazy" data-rise="70" data-depth="60">
+  </div>
+</div>
+<style is:global>
+  .scene { position: relative; overflow: hidden; margin-top: 80px; padding-top: 170px; isolation: isolate; }
+  .scene img { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+  .scene .heavens { left: -30px; top: 0; z-index: -1; width: calc(100% + 60px); height: 100%; object-fit: cover; }
+  .scene .moon { right: max(4%, calc(50% - 600px)); top: 60px; width: 96px; filter: drop-shadow(0 0 28px #aebcff66); }
+  .promises { position: relative; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 240px)); justify-content: center; gap: 56px; padding-inline: 24px; text-align: center; }
+  .promises li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .promises .doodle { width: 76px; margin-bottom: 8px; filter: drop-shadow(0 6px 10px #000c); }
+  .promises b { color: var(--ink); font-weight: 500; font-size: 1.05rem; }
+  .promises p { font-size: .88rem; color: #c3c6d4; }
+  .land { position: relative; height: clamp(360px, 44vw, 620px); }
+  .scene .range { left: -30px; bottom: 0; width: calc(100% + 60px); height: max(82%, calc((100vw + 60px) * .25)); object-fit: cover; object-position: 50% 100%; }
+  .scene .range.mist { height: 46%; opacity: .7; }
+  /* the name, between a shell prompt and a model's spark, standing behind the near mountains */
+  .scene .word { position: absolute; left: 0; right: 0; top: 8%; display: flex; justify-content: center; font-size: min(22vw, 18rem); line-height: 1; user-select: none; filter: drop-shadow(0 0 40px #8f9cff55); }
+  .word b { font-weight: 600; letter-spacing: -.065em; padding-right: .065em; margin-right: -.065em; color: transparent; -webkit-background-clip: text; background-clip: text; }
+  .word svg { flex: none; }
+  .word .prompt { width: .27em; height: .45em; margin: .37em .12em 0 0; }
+  .word .spark { width: .24em; height: .24em; margin: .12em 0 0 .08em; }
+  @media (max-width: 720px) { .scene { margin-top: 48px; padding-top: 110px; } .promises { grid-template-columns: minmax(0, 260px); gap: 36px; } .scene .moon { width: 52px; top: 36px; } .land { height: 300px; } .scene .word { top: 24%; } }
+</style>
+<style is:global>
+  /* half a screen: the promises in a row, the name standing in the mountains below them */
+  html body .scene { height: clamp(520px, 62svh, 640px); margin-top: 64px; padding-top: 56px; }
+  html body .scene .promises { grid-template-columns: repeat(3, minmax(0, 260px)); gap: 32px; }
+  html body .scene .promises li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: start; text-align: left; }
+  html body .scene .promises .doodle { grid-row: span 2; width: 44px; margin: 0; }
+  html body .scene .land { position: absolute; left: 0; right: 0; bottom: 0; height: 68%; }
+  html body .scene .heavens { mask-image: linear-gradient(transparent, #000 55%); }
+  html body .scene .range { left: min(-30px, calc(50% - 600px)); width: max(calc(100% + 60px), 1200px); height: auto; }
+  html body .scene .range.mist { width: max(calc(100% + 60px), 900px); left: min(-30px, calc(50% - 450px)); opacity: .5; }
+  html body .scene .word { top: 6%; font-size: min(17vw, 11rem); }
+  html body .scene .moon { width: 72px; top: 34%; }
+  @media (max-width: 800px) {
+    html body .scene { height: auto; padding-top: 48px; }
+    html body .scene .promises { grid-template-columns: minmax(0, 300px); gap: 18px; }
+    html body .scene .land { position: relative; height: 260px; margin-top: 16px; }
+    html body .scene .range { width: max(calc(100% + 60px), 800px); left: min(-30px, calc(50% - 400px)); }
+    html body .scene .word { font-size: 20vw; top: 8%; }
+    html body .scene .moon { display: none; }
+  }
+</style>
+<style is:global>
+  /* more sky, and a taller name that comes down to meet the mountains */
+  @media (min-width: 801px) {
+    html body .scene { height: clamp(720px, 88svh, 860px); }
+    html body .scene .land { height: 420px; }
+    html body .scene .word { top: -44px; font-size: min(22vw, 17rem); }
+    html body .scene .moon { top: 26%; }
+  }
+  @media (max-width: 800px) { html body .scene { padding-top: 80px; } html body .scene .land { height: 320px; margin-top: 40px; } html body .scene .word { font-size: 23vw; } }
+</style>
+<style is:global>
+  @media (min-width: 801px) {
+    html body .scene .promises { grid-template-columns: repeat(3, max-content); justify-content: center; gap: 56px; }
+  }
+  html body .scene .promises li { grid-template-rows: auto auto; align-content: start; }
+  html body .scene .promises .doodle { height: 44px; }
+</style>
+<style is:global>
+  /* the name stands clear above the summits */
+  @media (min-width: 801px) {
+    html body .scene { height: max(880px, calc(620px + 17vw)); }
+    html body .scene .word { top: auto; bottom: calc(max(100vw + 60px, 1200px) * .235); }
+  }
+  @media (max-width: 800px) { html body .scene .word { top: auto; bottom: 200px; } }
+</style>

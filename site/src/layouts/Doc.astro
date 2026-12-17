@@ -26,7 +26,7 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc aside a { display: block; padding: 6px 0; color: var(--soft); text-decoration: none; } .doc aside a:hover, .doc aside a[aria-current] { color: var(--ink); }
   .doc h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); }
   .doc .intro { font-size: 1.1rem; color: var(--soft); margin-top: 18px; }
-  .doc h2 { font-size: 1.5rem; letter-spacing: -.025em; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line);  }
+  .doc h2 { font-size: 1.5rem; letter-spacing: -.025em; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line);  }
   .doc article p, .doc article li { color: var(--soft); margin-top: 14px; }
   .doc article ul, .doc article ol { padding-left: 20px; }
   .doc pre { margin-top: 18px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--edge); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
@@ -38,4 +38,15 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc th { color: var(--ink); font-weight: 500; }
   .doc article a { color: var(--ink); text-underline-offset: 3px; }
   @media (max-width: 900px) { .doc { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 40px; } .doc aside { display: none; } }
+  /* polish: contents with a marker line, tables as cards */
+  .doc aside p { border: 0; color: var(--ink); }
+  .doc aside a { padding-left: 14px; border-left: 1px solid var(--line); transition: color .2s, border-color .2s; }
+  .doc aside a[aria-current] { border-left-color: var(--accent); }
+  .doc h1 { letter-spacing: -.04em; }
+  .doc .scroll { border: 1px solid var(--line); border-radius: 14px; background: var(--glass); box-shadow: var(--edge); }
+  .doc .scroll th, .doc .scroll td { padding: 12px 18px; }
+  .doc .scroll th { background: #ffffff08; }
+  .doc .scroll tr:last-child td { border-bottom: 0; }
+  .doc pre { border-radius: 14px; }
+  .doc article li::marker { color: var(--accent); }
 </style>

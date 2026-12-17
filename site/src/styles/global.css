@@ -2,7 +2,7 @@
 @import "@fontsource-variable/geist-mono";
 :root {
   color-scheme: dark;
-  --bg: #0e0f11; --surface: #141518; --raised: #1c1d21; --line: #ffffff14; --line-2: #ffffff26;
+  --bg: #090a0e; --surface: #121318; --raised: #1a1b22; --line: #ffffff14; --line-2: #ffffff26;
   --ink: #f3f3f4; --soft: #8d9099; --glass: #ffffff09; --edge: inset 0 1px 0 #ffffff14; --accent: #a9b4ff; --warn: #e8b56a; --danger: #ff8f9a;
   --sans: "Geist Variable", system-ui, sans-serif; --mono: "Geist Mono Variable", ui-monospace, monospace;
 }
@@ -20,6 +20,8 @@ h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 4.9vw, 4.3rem); line-height: 1.04; letter-spacing: -.045em; }
 h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: 1.02; letter-spacing: -.042em; }
 h1 span, h2 span { display: block; color: var(--soft); }
+/* the command name, in the same three colours as the logo */
+.cli { font: 600 1em var(--mono); color: #9cc7f5; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 99px; border: 0; background: var(--ink); color: var(--bg); font-weight: 500; font-size: .92rem; text-decoration: none; }
 .red { color: var(--danger); } .yellow { color: var(--warn); } .change, .safe { color: var(--soft); }
@@ -31,18 +33,13 @@ h1 span, h2 span { display: block; color: var(--soft); }
 .glass { background: radial-gradient(260px at var(--x, -999px) var(--y, -999px), #ffffff14, transparent 100%), linear-gradient(160deg, #ffffff17, #ffffff06 42%, #ffffff0b); border: 1px solid #ffffff1a;
   box-shadow: inset 0 1px 0 #ffffff38, inset 0 -1px 0 #ffffff0f, inset 0 0 24px #ffffff08, 0 18px 40px -18px #000000b3;
   -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
-/* backdrop: a fine dot matrix, lit softly from above; CSS only, fades out before the content gets dense */
-body::before, .finale::before { content: ""; position: absolute; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle, #ffffff1f 1px, transparent 1.500px) 50% 0 / 26px 26px fixed; }
-body::before { inset: 0 0 auto; height: 980px; mask-image: radial-gradient(75% 70% at 50% 30%, #000 20%, transparent 100%); }
+/* backdrop: a soft light from above; the dot matrix itself is drawn by lib/grass.js so the dots can move */
 body::after { content: ""; position: absolute; z-index: -2; inset: 0 0 auto; height: 900px; pointer-events: none;
   background: radial-gradient(60% 55% at 50% 0, #7b8cff11, transparent 70%), radial-gradient(35% 45% at 78% 42%, #7b8cff09, transparent 70%); }
-.finale { position: relative; }
-.finale::before { inset: 96px 0 -80px; mask-image: radial-gradient(50% 55% at 50% 55%, #000 10%, transparent 100%); }
-/* dots near the pointer light up, anywhere on the page */
-@property --mx { syntax: "<length>"; inherits: false; initial-value: -999px; }
-@property --my { syntax: "<length>"; inherits: false; initial-value: -999px; }
-.lit { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle, var(--accent) 1.500px, transparent 2px) 50% 0 / 26px 26px fixed;
-  mask-image: radial-gradient(200px at var(--mx) var(--my), #000, #0006 45%, transparent);
-  transition: --mx .2s ease-out, --my .2s ease-out; }
+.grass { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* the edge of a card lights up where the pointer is (Base.astro sets --x and --y) */
+.glass, .wall figure { position: relative; }
+.glass::after, .wall figure::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(220px at var(--x, -999px) var(--y, -999px), #a9b4ffcc, transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.faq.glass::after { content: none; }
