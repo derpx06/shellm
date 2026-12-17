@@ -1,6 +1,7 @@
 # shellm
 
 [Website and docs](https://shellm.derpx06.com) · [Model](https://huggingface.co/Manas200/shellm) · [License](LICENSE)
+<img width="1760" height="482" alt="image" src="https://github.com/user-attachments/assets/407cbc32-e6cf-4102-8d0b-f60f649f4318" />
 
 Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first.
 Runs fully on your machine. Nothing is ever run for you.
