@@ -9,11 +9,12 @@
   --status    is the model loaded         --stop        free its memory
   --make-small  a smaller model copy for low-RAM machines
   --install-shell [bash|zsh|fish]         --uninstall   remove everything
-  --version
+  --version   --update   install the newest version
+  --update-check on|off   the once-a-day ask for a newer version (only a plain request to shellm.derpx06.com)
 
 Before the command: !! can destroy data, ! know this first, ~ changes something, no mark: only looks."""
 import os, shutil, sys, threading, time
-from . import __version__, engine, serve, shells
+from . import __version__, engine, serve, shells, update
 from .core import BUILTINS, choose, detect_distro, help_text, programs, prompt_tag, system_command, to_local, normalise, parse_output
 from .explain import explain
 from .ground import SLOT, GAP, ground, last as slot_info
@@ -260,7 +261,10 @@ def main(argv=None):
                 say(warnings(plain(got[1]), (), got[0])); out(got[1]); return 0
             print(__doc__, file=sys.stderr if os.environ.get("SHELLM_HOOK") else sys.stdout); return 0
         if head in ("--help", "-h"): print(__doc__); return 0
-        if head == "--version": print(__version__); return 0
+        if head == "--version": print(__version__); update.enabled() and update.note() and print(update.note(), file=sys.stderr); return 0
+        if head == "--update": return update.update()
+        if head == "--check-update": update.check(); return 0
+        if head == "--update-check": return update.switch(rest[0] if rest else "")
         if head == "--init":  # its output is eval'd by the shell: a wrong name must never reach the model
             if len(rest) == 1 and rest[0] in shells.INIT: print(shells.INIT[rest[0]]); return 0
             print("usage: shellm --init bash|zsh|fish", file=sys.stderr); return 2
@@ -287,7 +291,10 @@ def main(argv=None):
         words = argv[1:] if head == "--" else argv
         request = " ".join(words).strip()
         if not request: print(__doc__); return 0
-        return one(request)
+        code = one(request)
+        if not os.environ.get("SHELLM_HOOK") and sys.stderr.isatty() and update.enabled() and update.note(): print(f"{DIM}{update.note()}{OFF}", file=sys.stderr)
+        update.maybe_check()
+        return code
     except KeyboardInterrupt: return 130
     except BrokenPipeError:  # the reader went away (shellm ... | head): nothing to say
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno()); return 0

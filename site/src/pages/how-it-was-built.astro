@@ -3,11 +3,13 @@ import Doc from "../layouts/Doc.astro";
 const toc = [["model", "The model"], ["data", "The data"], ["gates", "Checking the data"], ["exam", "Testing"], ["failed", "What did not work"], ["tool", "Around the model"]];
 ---
 <Doc title="How it was built" description="How a half-billion-parameter model was taught to write one Linux command: data, checks, testing and what failed." intro="A very small model, one narrow job, and a lot of checking of the data." {toc}>
+  <p><a href="/story/">Read the full story</a>: the first failure, every training round and what went wrong.</p>
+
   <h2 id="model">The model</h2>
   <p>shellm is Qwen2.5-Coder-0.5B-Instruct, fine-tuned to answer one request with one command and nothing else, then converted to a single 531 MB file that llama.cpp runs on a processor. It was trained on free cloud GPUs and a laptop.</p>
 
   <h2 id="data">The data</h2>
-  <p>The released model learned from about 180,000 request and command pairs. One rule shaped them: language models may write how people ask, and may judge, but the commands come from real sources or checked templates.</p>
+  <p>The released model learned from about 180,000 request and command pairs, which you can <a href="https://huggingface.co/datasets/Manas200/shellm-data">download and use yourself</a>. One rule shaped them: language models may write how people ask, and may judge, but the commands come from real sources or checked templates.</p>
   <ul>
     <li>Command forms for some 2,500 everyday skills, with values filled in by code.</li>
     <li>Examples from tldr-pages that actually ran.</li>

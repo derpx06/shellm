@@ -22,10 +22,11 @@ const families = [["apt", ["Debian", "Ubuntu", "Linux Mint", "Kali"]], ["dnf", [
 const faq = [
   ["Can it be wrong?", "Yes. It is a beta with a very small model. Read every command before you press Enter."],
   ["Does it run anything by itself?", "Never. It only puts text on your prompt."],
-  ["Does it need the internet?", "Only to install. After that it works offline."],
+  ["Does it need the internet?", "To install, and once a day to ask whether a newer version exists (no words and no ID are sent; we count you once as an anonymous visitor, using a scrambled form of your network address that cannot be turned back into it). Everything else works offline. Turn the check off with shellm --update-check off."],
   ["Is anything I type sent anywhere?", "No. Your words stay on your computer."],
   ["What if I don't name the file?", "It leaves a gap in the command for you to fill in."],
   ["Will it slow my computer down?", "The model loads when you first ask, and leaves memory again when you stop using it or your computer needs it."],
+  ["Where can I get the model and the training data?", "Both are free to download: the model is at huggingface.co/Manas200/shellm and the data at huggingface.co/datasets/Manas200/shellm-data. The code is at github.com/derpx06/shellm."],
   ["Do I need an account or an API key?", "No. It is free and open source."],
   ["Does it work on macOS or Windows?", "Native Windows and macOS are coming soon. Today it runs on Linux, including WSL on Windows."],
   ["I got a wrong answer. What now?", "Report it on GitHub. It helps make the next model better."],

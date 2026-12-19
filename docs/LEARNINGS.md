@@ -227,4 +227,4 @@ Design decisions taken with the user: `shellm <words>` and Alt-E; output only th
 - Model: `outputs/models/official` (notes: `outputs/models/OFFICIAL.md`); backup `v5_backup/export_2400`.
 - Data: `data/final/` (README there), eval: `data/eval/`.
 - Reports: `outputs/reports/` (`final_findings_2026-12-04.md`, `model_report_v5.md`, `finetune_plan_v8.md`), research notes `outputs/research/`.
-- Plan and history: the project plan file under `~/.claude/plans/`; `data/synth/PIPELINE_STATE.md` is frozen at 2026-11-28.
+- Plan and history: `data/synth/PIPELINE_STATE.md` is frozen at 2026-11-28.

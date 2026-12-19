@@ -1,7 +1,6 @@
 # shellm
 
-[Website and docs](https://shellm.derpx06.com) · [Model](https://huggingface.co/Manas200/shellm) · [License](LICENSE)
-<img width="1760" height="482" alt="image" src="https://github.com/user-attachments/assets/407cbc32-e6cf-4102-8d0b-f60f649f4318" />
+[Website and docs](https://shellm.derpx06.com) · [The full story](https://shellm.derpx06.com/story/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
 
 Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first.
 Runs fully on your machine. Nothing is ever run for you.
@@ -80,6 +79,8 @@ It also unloads early when the system is waiting for memory (Linux memory pressu
 within noise of the full model. Its memory use is about 120-220 MB of RAM plus the model file, which Linux can drop and
 read again when it needs the room. `shellm --status`, `shellm --stop`, `shellm --doctor`, `shellm --make-small`.
 
+**Updates:** after you use shellm, it asks `shellm.derpx06.com/latest.json` at most once a day whether a newer version exists (no words and no ID are sent; it is counted once, as a scrambled form of your network address, to know how many people use shellm) and prints one line if so. `shellm --update` installs it; `shellm --update-check off` (or `SHELLM_NO_UPDATE_CHECK=1`) stops the check. Nothing updates by itself.
+
 Settings (environment): `SHELLM_KEY` (readline key, set before the hook), `SHELLM_THREADS`, `SHELLM_IDLE` (seconds),
 `SHELLM_FULL_MB`, `SHELLM_LEAN_MB`, `SHELLM_TINY_MB`, `SHELLM_MODEL_DIR`, `SHELLM_NO_SERVER=1`.
 
@@ -89,3 +90,16 @@ Settings (environment): `SHELLM_KEY` (readline key, set before the hook), `SHELL
 against a misbehaving local server), `python shellm/test_daemon.py` (breaks the background model on purpose);
 `bash scripts/test_install.sh` installs into fresh Debian, Ubuntu, Fedora, AlmaLinux, Arch, Alpine and openSUSE containers
 (`PLATFORM=linux/arm64` for ARM) and drives real bash, zsh and fish and the setup screens. `bash scripts/build_gguf.sh` rebuilds the model files, `sh scripts/make_release.sh` builds the release file.
+
+## For developers
+- **Use the model in your own code**: see the short Python example on the [model page](https://huggingface.co/Manas200/shellm).
+- **Use the data**: `load_dataset("Manas200/shellm-data", split="train")`, described on the [dataset page](https://huggingface.co/datasets/Manas200/shellm-data). `python3 data/validate.py FILE` checks a training file.
+- **Train your own**: `python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run` (instructions at the top of `train/train.py`).
+- **Check a model**: `scripts/score_v5.py` and the exam notes in `data/eval/exam_v5/README.md`.
+
+## Where everything is
+- **The program** (this repository): https://github.com/derpx06/shellm. Read the code, report a wrong answer, or send a fix.
+- **The model**: https://huggingface.co/Manas200/shellm. One 530 MB file; the installer downloads it for you.
+- **The training data**: https://huggingface.co/datasets/Manas200/shellm-data. 181,048 request and command pairs, free to use and to build on, with a plain-language description of where every row came from.
+- **How it was made, including what went wrong**: https://shellm.derpx06.com/story/
+- **Website, install and docs**: https://shellm.derpx06.com

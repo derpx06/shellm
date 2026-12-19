@@ -5,10 +5,10 @@ import Install from "../components/Install.astro";
 import FooterScene from "../components/FooterScene.astro";
 const { title, description } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
-const links = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["Changelog", "/changelog/"]];
+const links = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["The story", "/story/"], ["Changelog", "/changelog/"]];
 const columns = [
   ["Product", [["Install", "/#install"], ["Docs", "/docs/"], ["Changelog", "/changelog/"]]],
-  ["Project", [["How it was built", "/how-it-was-built/"], ["GitHub", "https://github.com/derpx06/shellm"], ["Model", "https://huggingface.co/Manas200/shellm"]]],
+  ["Project", [["How it was built", "/how-it-was-built/"], ["The full story", "/story/"], ["GitHub", "https://github.com/derpx06/shellm"], ["Model", "https://huggingface.co/Manas200/shellm"], ["Training data", "https://huggingface.co/datasets/Manas200/shellm-data"]]],
   ["Help", [["Questions", "/#questions"], ["Report a wrong answer", "https://github.com/derpx06/shellm/issues"]]],
 ];
 const handy = [["shellm --explain 'rm -rf build'", "What a command does and how risky it is"], ["shellm --doctor", "Check that everything works"], ["shellm --setup", "Set up again or repair"], ["shellm --uninstall", "Remove it from your machine"]];

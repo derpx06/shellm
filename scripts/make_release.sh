@@ -4,6 +4,8 @@
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"; cd "$R"
 V=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' shellm/__init__.py); N="shellm-$V"
+# every place that names the version must agree, or the site would point at a tag that is not there
+[ "$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)" = "$V" ] && grep -q "VERSION=v$V\$" site/public/install.sh && grep -q "\"version\":\"$V\"" site/public/latest.json || { echo "version mismatch: shellm/__init__.py, pyproject.toml, site/public/install.sh, site/public/latest.json" >&2; exit 1; }
 (cd outputs/gguf && awk '{print $1"  "$2}' "$R/shellm/model.sha256" | sha256sum -c --quiet) || { echo "model files do not match shellm/model.sha256" >&2; exit 1; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/$N/model" "$tmp/$N/shellm" dist
