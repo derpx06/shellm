@@ -1,11 +1,16 @@
 ---
 import Doc from "../layouts/Doc.astro";
-const toc = [["job", "The job and the model"], ["first", "The first attempt"], ["restart", "Starting over"], ["process", "The process, step by step"], ["data", "What the data is made of"], ["tests", "How it was tested"], ["training", "Teaching the model"], ["middle", "The long middle"], ["failed", "What did not work"], ["wrong", "What went wrong"], ["tool", "From model to tool"], ["end", "Where it ended"], ["unknown", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
+const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["first", "The first attempt"], ["restart", "Starting over"], ["process", "The process, step by step"], ["data", "What the data is made of"], ["tests", "How it was tested"], ["training", "Teaching the model"], ["middle", "The long middle"], ["failed", "What did not work"], ["wrong", "What went wrong"], ["tool", "From model to tool"], ["end", "Where it ended"], ["unknown", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
 const model = "https://huggingface.co/Manas200/shellm";
 const data = "https://huggingface.co/datasets/Manas200/shellm-data";
 const code = "https://github.com/derpx06/shellm";
 ---
 <Doc title="How it was built" description="The full story of shellm: a half-billion-parameter model, a dataset that had to be thrown away and rebuilt, the process that replaced it, and everything that went wrong." intro="A very small model, one narrow job, and a long lesson in measuring honestly." {toc}>
+  <h2 id="why">Why it was built</h2>
+  <p>Almost everyone who uses a terminal knows what they want to do and cannot remember the exact flags: which option shows hidden files, how to find files bigger than a gigabyte, how to stop whatever is using a port. The answer is a single line, but finding it means leaving the terminal, searching, reading a page and copying it back.</p>
+  <p>Chat assistants can write that line, but they come with costs that do not suit a terminal. Your words go to someone else's server. It needs an account and a connection. It answers with paragraphs when you wanted one line. And it can be very sure of a command that does not exist.</p>
+  <p>So the goal was a tool that stays out of the way: you type what you want in plain words, the command appears on your prompt, and you press Enter. It runs on your own machine, works offline, keeps your words private, and never runs anything for you. That ruled out a giant model. A model under one billion parameters fits on an ordinary laptop, but only if it is trained very carefully for one narrow job, and building that is the story below.</p>
+
   <h2 id="job">The job and the model</h2>
   <p>The idea was narrow on purpose. Take a language model small enough to run on an ordinary laptop processor, under one billion parameters, and teach it to do exactly one thing: read a request in plain words and answer with a single Linux command. No explanation, no chat, nothing to read around.</p>
   <p>The model chosen was <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct">Qwen2.5-Coder-0.5B-Instruct</a>, half a billion parameters, already comfortable with code. On its own it was no use for this. Asked for a command, it talked: it scored 2.4% on the first private test, mostly because it rarely produced a bare command at all.</p>
