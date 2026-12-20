@@ -6,6 +6,7 @@ const { title, description, intro, toc = [] } = Astro.props;
 <Base title={`${title} | shellm`} description={description}>
   <div class="wrap doc">
     <aside>{toc.length > 0 && <nav aria-label="On this page"><p>On this page</p>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>}</aside>
+    {toc.length > 0 && <details class="mtoc"><summary>On this page</summary><div>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</div></details>}
     <article><h1>{title}</h1>{intro && <p class="intro">{intro}</p>}<slot /></article>
   </div>
 </Base>
@@ -49,4 +50,18 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc .scroll tr:last-child td { border-bottom: 0; }
   .doc pre { border-radius: 14px; }
   .doc article li::marker { color: var(--accent); }
+  .mtoc { display: none; }
+  .doc h2 { scroll-margin-top: 96px; }
+  @media (max-width: 900px) {
+    .mtoc { display: block; margin-bottom: 26px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--glass); box-shadow: var(--edge); }
+    .mtoc summary { list-style: none; cursor: pointer; padding: 14px 18px; font-size: .92rem; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+    .mtoc summary::-webkit-details-marker { display: none; }
+    .mtoc summary::after { content: "+"; font-size: 1.2rem; color: var(--soft); }
+    .mtoc[open] summary::after { content: "–"; }
+    .mtoc div { display: grid; padding: 2px 18px 12px; max-height: 60vh; overflow-y: auto; }
+    .mtoc a { padding: 9px 0; font-size: .92rem; color: var(--soft); text-decoration: none; border-top: 1px solid var(--line); }
+    .mtoc a:hover { color: var(--ink); }
+    .doc h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+    .doc .scroll { overflow-x: auto; }
+  }
 </style>
