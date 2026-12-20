@@ -1,1 +1,16 @@
-{"buildCommand":"npm run build","outputDirectory":"dist"}
+{
+ "buildCommand": "npm run build",
+ "outputDirectory": "dist",
+ "redirects": [
+  {
+   "source": "/how-it-was-built",
+   "destination": "/story/",
+   "permanent": true
+  },
+  {
+   "source": "/how-it-was-built/",
+   "destination": "/story/",
+   "permanent": true
+  }
+ ]
+}
