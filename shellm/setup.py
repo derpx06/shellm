@@ -43,7 +43,7 @@ class Plain:
 
 
 class Screen(Plain):
-    """Alternate screen on /dev/tty. Always gives the terminal back as it was."""
+    """A small block drawn under the cursor on /dev/tty (not the whole screen). Always gives the terminal back as it was."""
     interactive = True
 
     def __enter__(self):
@@ -51,7 +51,7 @@ class Screen(Plain):
         self.frame = 0; self.paused = False; self.alive = True; self.lock = threading.RLock()
         if picker.COLOR and not os.environ.get("SHELLM_NO_ANIM"): self.ticker = threading.Thread(target=self.tick, daemon=True); self.ticker.start()
         else: self.frame = 99  # no colour or no motion wanted: the finished picture, standing still
-        self.w("\x1b[?1049h\x1b[?25l")
+        self.drawn = 0; self.w("\x1b[?25l")
         signal.signal(signal.SIGWINCH, lambda *a: self.redraw()); signal.signal(signal.SIGTSTP, signal.SIG_IGN)
         for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT): signal.signal(s, self.interrupt)
         return self
@@ -72,7 +72,7 @@ class Screen(Plain):
         self.alive = False
         if getattr(self, "ticker", None): self.ticker.join(1)
         for s in (signal.SIGWINCH, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT, signal.SIGTSTP): signal.signal(s, signal.SIG_DFL)
-        self.w("\x1b[?25h\x1b[?1049l"); termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old); os.close(self.fd)
+        self.w("\x1b[?25h\x1b[0m\r\n"); termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old); os.close(self.fd)
 
     def interrupt(self, *a): raise KeyboardInterrupt
     def w(self, s): os.write(self.fd, s.encode())
@@ -96,26 +96,22 @@ class Screen(Plain):
         tick, dot, ring, rule = ("✓", "●", "○", "─") if UTF8 else ("v", "*", "o", "-")
         out = [""]
         f = self.frame; wave = lambda i, j, t: P(f"1;38;5;{WAVE[(j // 2 + i + f // 2) % len(WAVE)]}", t)
-        if lines < 18: pass  # very small window: only the current step and the frame
-        elif lines >= 30:
-            for i, l in enumerate(LOGO):  # the logo draws itself one line per picture, then a colour wave runs along it
-                out.append("  " + ("".join(wave(i, j, ch) if ch != " " else " " for j, ch in enumerate(l)) if i < f else ""))
-            out += ["  " + (P("2", "plain words in, one Linux command out. Nothing is ever run for you.") if f > len(LOGO) else ""), ""]
-        else: out += ["  " + "".join(wave(0, j, ch) for j, ch in enumerate("shellm")) + P("2", "   plain words in, one Linux command out"), ""]
+        glint = lambda j: abs(j - ((f * 0.7) % 16 - 5))  # a bright spot sweeping across the word now and then
+        if lines >= 18: out += ["  " + "".join(P(f"1;38;5;{231 if glint(j) < 0.8 else 189 if glint(j) < 1.7 else WAVE[(j * 2 + f // 2) % len(WAVE)]}", ch) for j, ch in enumerate("shellm")) + P("2", "   your terminal, now fluent in plain English"), ""]
         for n in range(1, 5):
             if lines < 18 and n != step: continue
-            if n < step: out.append(f"  {P('1;32', tick)}  {P('32', NAMES[n].ljust(16))}{P('2', self.brief.get(n, '')[:width - 20])}")
+            if n < step: out.append(f"  {P('1;32', tick)}  {P('32', NAMES[n].ljust(20))}{P('2', self.brief.get(n, '')[:width - 24])}")
             elif n == step:
                 asking = "yes" in keys or "accept" in keys  # waiting for the person, not working
-                out.append(f"  {P('1;38;5;220', '?' if asking else SPIN[f % len(SPIN)])}  {P('1', NAMES[n].ljust(16))}{P('38;5;220', 'your turn' if asking else 'working')}")
+                out.append(f"  {P(f'1;38;5;{220 if asking else WAVE[(f // 2) % len(WAVE)]}', '?' if asking else SPIN[f % len(SPIN)])}  {P('1', NAMES[n].ljust(20))}{P('38;5;220', 'your turn' if asking else 'working')}")
             else: out.append(f"  {P('2', ring)}  {P('2', NAMES[n])}")
         out.append("")
         inner = width - 4
         body = [l for r in self.notes + ([""] if self.notes and rows else []) + rows for l in wrap(r, inner)] + (["", self.bar] if self.bar else [])
         room = max(2, lines - len(out) - 3)
         if len(body) > room: body = [P("2", "...")] + body[-(room - 1):]  # too tall: keep the newest lines (the question)
-        out += ["  " + l for l in card(body, width, P)]; self.used = len(out)
-        self.w("\x1b[H" + "\x1b[K\r\n".join(out) + "\x1b[K\x1b[J" + f"\x1b[{lines};1H  " + P("2", keys[:cols - 4]))
+        out += ["  " + l for l in card(body, width, P)] + ["  " + P("2", keys[:cols - 4])]; self.used = len(out)
+        self.w((f"\r\x1b[{self.drawn}A" if self.drawn else "\r") + "\x1b[K\r\n".join(out) + "\x1b[K\x1b[J"); self.drawn = len(out) - 1  # redraw in place
 
     def key(self, seconds=None):
         while True:
@@ -146,7 +142,7 @@ class Screen(Plain):
         step, title, rows, _ = self.last
         self.page(step, title, rows, "enter accept   empty line: finish")
         with self.lock: self.paused = True
-        self.w("\x1b[?25h"); cols, lines = self.size(); self.w(f"\x1b[{min(self.used + 1, lines - 1)};1H" + picker.paint("1;38;5;45", ("  ❯ " if UTF8 else "  > ") + question))
+        self.w("\x1b[?25h\r\n" + picker.paint("1;38;5;45", ("  ❯ " if UTF8 else "  > ") + question)); self.drawn += 1
         termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old)  # edit() sets raw mode itself
         try: return edit(self.fd, default)
         finally: self.cbreak(); self.w("\x1b[?25l"); self.paused = False
@@ -176,7 +172,7 @@ def wrap(r, width):
 
 
 START = {}
-RAMP = (39, 38, 44, 43, 42, 41, 40, 46)
+RAMP = (63, 69, 105, 141, 177, 213)  # the download bar: indigo to pink
 
 
 def vlen(t): return len(re.sub(r"\x1b\[[0-9;]*m", "", t))
@@ -192,21 +188,23 @@ def card(lines, width, P):
 def progress_text(kind, done, total, width, plain=False):
     if kind not in START or done < START[kind][1]: START[kind] = (time.time(), done)
     t0, d0 = START[kind]; spent = max(time.time() - t0, 1e-3); speed = (done - d0) / spent
-    label = {"download": "downloading", "copy": "copying"}.get(kind, "checking")
+    label = {"download": "fetching the brain", "copy": "copying the brain"}.get(kind, "checking")
     if not total: return f"{label}  {mb(done)}  {mb(speed)}/s"
     frac = min(1.0, done / total); left = (total - done) / speed if speed > 0 else 0
     info = f" {frac:4.0%}  {mb(done)} of {mb(total)}" + (f"  {mb(speed)}/s  {int(left // 60)}:{int(left % 60):02d} left" if kind in ("download", "copy") and done < total else "")
-    bar_w = max(10, width - len(info) - len(label) - 3)
+    pie = ""
+    bar_w = max(10, width - len(info) - len(label) - 5)
     full = int(bar_w * frac)
     bar = ("█" * full + "░" * (bar_w - full)) if UTF8 else ("#" * full + "-" * (bar_w - full))
-    return f"{label} " + (bar if plain else "".join(picker.paint(f"38;5;{RAMP[i * len(RAMP) // bar_w]}", ch) for i, ch in enumerate(bar[:full])) + picker.paint("2", bar[full:])) + info
+    return f"{pie}{label} " + (bar if plain else "".join(picker.paint(f"38;5;{RAMP[i * len(RAMP) // bar_w]}", ch) for i, ch in enumerate(bar[:full])) + picker.paint("2", bar[full:])) + info
 
 
 LOGO = ["      _          _ _             ", "  ___| |__   ___| | |_ __ ___   ", " / __| '_ \\ / _ \\ | | '_ ` _ \\  ", " \\__ \\ | | |  __/ | | | | | | | ", " |___/_| |_|\\___|_|_|_| |_| |_| "]
 BLUES = (51, 45, 39, 33, 99)
-WAVE = (51, 45, 39, 33, 63, 99, 135, 99, 63, 33, 39, 45)
-SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" if UTF8 else "|/-\\"
-NAMES = {1: "This computer", 2: "Model", 3: "Your shell", 4: "Try it"}
+WAVE = (63, 69, 105, 141, 177, 213, 177, 141, 105, 69)  # indigo to pink and back, so the drift has no seam
+SPIN = "◜◠◝◞◡◟" if UTF8 else "|/-\\"  # a ring that turns
+PIE = "○◔◑◕●" if UTF8 else "01234"  # fills as the download goes
+NAMES = {1: "Your computer", 2: "The little brain", 3: "Your terminal", 4: "First hello"}
 
 
 # ---- the four steps --------------------------------------------------------------------------------------------------

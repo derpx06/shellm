@@ -64,15 +64,15 @@ def summary(cmd):
     return ""
 
 
-SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏" if "utf" in (sys.stderr.encoding or "").lower() else "|/-\\"
-WAVE = (51, 45, 39, 33, 63, 99, 135, 99, 63, 33, 39, 45)
+SPIN = "◜◠◝◞◡◟" if "utf" in (sys.stderr.encoding or "").lower() else "|/-\\"
+WAVE = (75, 75, 75, 74, 74, 68, 74, 74, 75, 75)  # one soft blue with a slight shimmer
 
 
 def thinking(frame, seconds):
     """One picture of the wait: a spinner, the word with a colour wave running through it, and the time so far."""
     if not COLOR: return "thinking..."
     word = "".join(f"\033[1;38;5;{WAVE[(i + frame) % len(WAVE)]}m{c}" for i, c in enumerate("thinking"))
-    return f"\033[1;36m{SPIN[frame % len(SPIN)]}\033[0m {word}\033[0m \033[2m{seconds:.1f}s\033[0m"
+    return f"\033[1;38;5;{WAVE[frame % len(WAVE)]}m{SPIN[frame % len(SPIN)]}\033[0m {word}\033[0m \033[2m{seconds:.1f}s\033[0m"
 
 
 def waiting(fn, widget):

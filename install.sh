@@ -7,7 +7,19 @@ set -eu
 SRC="$(cd "$(dirname "$0")" && pwd)"; APP="${XDG_DATA_HOME:-$HOME/.local/share}/shellm"; BIN="$HOME/.local/bin"
 WHEELS="https://abetlen.github.io/llama-cpp-python/whl/cpu"
 MDIR=""; MURL=""; YES=""
-die() { echo "shellm: $*" >&2; exit 1; }
+die() { [ -z "${LIVE:-}" ] || printf '\r\033[K' >&2; echo "shellm: $*" >&2; exit 1; }
+# colour and the animated block only in a real terminal; piped, logged or NO_COLOR runs stay plain text
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
+  G=$(printf '\033[38;5;114m'); D=$(printf '\033[2m'); O=$(printf '\033[0m'); LIVE=1
+else G=""; D=""; O=""; LIVE=""; fi
+STEPS="Finding a cozy spot for shellm|Warming up the workshop|Waking up the little brain|Teaching your terminal to listen"
+STEP=0
+# spin "what is happening" command args...   one step of the install; in a terminal it is drawn by shellm/installui.py
+spin() {
+  msg=$1; shift; STEP=$((STEP + 1))
+  if [ -z "$LIVE" ] || [ ! -f "$SRC/shellm/installui.py" ]; then echo "shellm: $msg"; "$@"; return; fi
+  SHELLM_STEPS="$STEPS" "$PY" "$SRC/shellm/installui.py" $((STEP - 1)) -- "$@"
+}
 while [ $# -gt 0 ]; do case "$1" in
   --model-dir|--model-url) [ $# -ge 2 ] || die "$1 needs a value"; if [ "$1" = --model-dir ]; then MDIR="$2"; else MURL="$2"; fi; shift 2;;
   --yes|-y) YES=1; shift;; *) echo "unknown option: $1" >&2; exit 2;; esac; done
@@ -29,6 +41,7 @@ case " ${ID:-} ${ID_LIKE:-} " in
   *" suse "*|*" opensuse "*) ADD="zypper --non-interactive install python311";;
   *) ADD="";;
 esac
+[ -z "$LIVE" ] || printf '  %s✓%s your computer looks great %s(%s, %s)%s\n' "$G" "$O" "$D" "${PRETTY_NAME:-Linux}" "$(uname -m)" "$O"
 find_python() {
   PY=""
   for p in python3 python3.14 python3.13 python3.12 python3.11 python3.10; do
@@ -60,15 +73,15 @@ FREE_MB=$(df -Pk "$APP" | { read -r _; read -r _ _ _ free _; echo $((free / 1024
 [ -f "$APP/model/shellm-q8.gguf" ] || [ "$FREE_MB" -ge 900 ] || die "need about 900 MB free in $APP (program and model), only $FREE_MB MB"
 
 # 2. program (prebuilt runtime only: nothing is compiled)
-echo "shellm: installing the program into $APP"
+[ -z "$LIVE" ] && echo "shellm: setting up in $APP" || printf '  %ssettling in at %s%s\n' "$D" "$APP" "$O"
 [ -x "$APP/venv/bin/shellm" ] && "$APP/venv/bin/shellm" --stop >/dev/null 2>&1 || true
 # the program that works now is set aside, and put back if this upgrade fails (no network, say)
 rm -rf "$APP/venv.old"; [ ! -d "$APP/venv" ] || mv "$APP/venv" "$APP/venv.old"
 undo() { rm -rf "$APP/venv"; [ ! -d "$APP/venv.old" ] || mv "$APP/venv.old" "$APP/venv"; die "$1"; }
-"$PY" -m venv "$APP/venv" || undo "could not create a Python environment"   # fresh each time, so a system Python upgrade is repaired by re-running
-PIP="$APP/venv/bin/pip"; "$PIP" install -q --disable-pip-version-check --upgrade pip || undo "could not download from the package index"
-"$PIP" install -q --only-binary=:all: --extra-index-url "$WHEELS" llama-cpp-python || undo "could not download the model runtime"
-"$PIP" install -q --no-deps --force-reinstall "$SRC" || undo "could not install shellm"
+spin "Finding a cozy spot for shellm" "$PY" -m venv "$APP/venv" || undo "could not create a Python environment"   # fresh each time, so a system Python upgrade is repaired by re-running
+PIP="$APP/venv/bin/pip"; spin "Warming up the workshop" "$PIP" install -q --disable-pip-version-check --upgrade pip || undo "could not download from the package index"
+spin "Waking up the little brain" "$PIP" install -q --only-binary=:all: --extra-index-url "$WHEELS" llama-cpp-python || undo "could not download the model runtime"
+spin "Teaching your terminal to listen" "$PIP" install -q --no-deps --force-reinstall "$SRC" || undo "could not install shellm"
 rm -rf "$APP/venv.old"
 
 cp "$SRC/NOTICE" "$APP/NOTICE"

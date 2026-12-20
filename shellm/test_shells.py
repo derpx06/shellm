@@ -117,10 +117,10 @@ def drive(keys, until, seconds=120):
 
 def check_setup():
     """The one-screen setup all the way through, then Ctrl-C at its question: the terminal must come back both times."""
-    buf = drive([(b"Add them?", b"y"), ("\u276f".encode(), b"where am i\r"), (b"$ pwd", b"\r"), (b"enter  finish", b"\r")], b"\x1b[?1049l")
-    assert b"shellm is ready." in buf and b"$ pwd" in buf and b"\x1b[?1049l" in buf, f"setup did not finish: {buf[-400:]!r}"
+    buf = drive([(b"Add them?", b"y"), ("\u276f".encode(), b"where am i\r"), (b"$ pwd", b"\r"), (b"enter  finish", b"\r")], b"\x1b[?25h\x1b[0m")
+    assert b"shellm is ready." in buf and b"$ pwd" in buf and b"\x1b[?25h\x1b[0m" in buf, f"setup did not finish: {buf[-400:]!r}"
     buf = drive([(b"Add them?", b"\x03")], b"stopped")
-    assert b"stopped" in buf and b"\x1b[?1049l" in buf and b"Traceback" not in buf, f"Ctrl-C: {buf[-300:]!r}"
+    assert b"stopped" in buf and b"\x1b[?25h\x1b[0m" in buf and b"Traceback" not in buf, f"Ctrl-C: {buf[-300:]!r}"
     print("setup: ok")
 
 
