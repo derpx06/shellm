@@ -97,7 +97,7 @@ class Screen(Plain):
         out = [""]
         f = self.frame; wave = lambda i, j, t: P(f"1;38;5;{WAVE[(j // 2 + i + f // 2) % len(WAVE)]}", t)
         glint = lambda j: abs(j - ((f * 0.7) % 16 - 5))  # a bright spot sweeping across the word now and then
-        if lines >= 18: out += ["  " + "".join(P(f"1;38;5;{231 if glint(j) < 0.8 else 189 if glint(j) < 1.7 else WAVE[(j * 2 + f // 2) % len(WAVE)]}", ch) for j, ch in enumerate("shellm")) + P("2", "   your terminal, now fluent in plain English"), ""]
+        if lines >= 18: out += ["  " + "".join(P(f"1;38;5;{231 if glint(j) < 0.8 else 189 if glint(j) < 1.7 else WAVE[(j * 2 + f // 2) % len(WAVE)]}", ch) for j, ch in enumerate("shellm")) + P("2", "   talk to your terminal"), ""]
         for n in range(1, 5):
             if lines < 18 and n != step: continue
             if n < step: out.append(f"  {P('1;32', tick)}  {P('32', NAMES[n].ljust(20))}{P('2', self.brief.get(n, '')[:width - 24])}")

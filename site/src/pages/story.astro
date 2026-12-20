@@ -1,6 +1,6 @@
 ---
 import Doc from "../layouts/Doc.astro";
-const toc = [["one", "A small model, one job"], ["two", "The first pile of data"], ["three", "Starting over"], ["four", "How the data was made"], ["five", "Teaching the model"], ["six", "The long middle"], ["seven", "What went wrong"], ["eight", "From model to tool"], ["nine", "Where it ended"], ["ten", "What is not known"], ["links", "Take it with you"]];
+const toc = [["one", "A small model, one job"], ["two", "The first pile of data"], ["three", "Starting over"], ["four", "How the data was made"], ["five", "Teaching the model"], ["six", "The long middle"], ["seven", "What went wrong"], ["eight", "From model to tool"], ["nine", "Where it ended"], ["ten", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
 const model = "https://huggingface.co/Manas200/shellm";
 const data = "https://huggingface.co/datasets/Manas200/shellm-data";
 const code = "https://github.com/derpx06/shellm";
@@ -68,6 +68,32 @@ const code = "https://github.com/derpx06/shellm";
     <li>The hard test has only about a thousand questions, so small differences between models are not proven.</li>
     <li>Earlier versions of the test questions were exposed in the public repository's history, so scores on those older sets are selection scores, not clean results.</li>
   </ul>
+
+  <h2 id="learn">Lessons you can reuse</h2>
+  <p>None of these are specific to shell commands. They apply to anyone fine-tuning a small model for one narrow job.</p>
+  <ol>
+    <li><b>Build the test first, and keep it out of reach.</b> Write a large, clean test set before touching training data, freeze it with a checksum, and never choose a model by the set you report on. Our first scores were fiction because the test leaked into training.</li>
+    <li><b>Check for leaks in three ways.</b> Exact text match, the same command with different words, and near-identical wording. Any one alone missed rows.</li>
+    <li><b>Let models write language, not labels.</b> A model is good at many ways of asking and bad at being the ground truth. Take the answers from real sources or from code, and verify them by running them somewhere safe.</li>
+    <li><b>Distinct beats more.</b> Gains came from new commands and contrasting examples. Twenty near-copies of one command taught memorising, and more steps on the same rows made the model worse on new ones.</li>
+    <li><b>Do not trust one judge, human or model.</b> Plant known-wrong answers in every batch and see whether they are caught. Keep an exact-match score next to every "equivalent" score.</li>
+    <li><b>Loss is not accuracy.</b> Pick checkpoints by answers on held-out questions, and decide the metric and the pass mark before you train.</li>
+    <li><b>Small tests invent wins.</b> With a few hundred questions, anything under about five points is noise. Use a paired comparison on the same questions, and do not pick the best of many variants on a set you reuse.</li>
+    <li><b>Prove a new loss term moves the weights.</b> Ours had no gradient and silently did nothing for a whole run. A ten-line test would have found it.</li>
+    <li><b>Save often when the machine can vanish.</b> Free GPUs disappear. Split long runs, checksum the parts, and resume.</li>
+    <li><b>Test the product, not only the model.</b> A distro tag that helped every benchmark broke everyday requests in the tool, and no benchmark showed it.</li>
+  </ol>
+
+  <h2 id="diy">Do it yourself</h2>
+  <p>Everything needed to repeat or change this is public. These steps use the real files.</p>
+  <ol>
+    <li><b>Look at the data.</b> <code>pip install datasets</code>, then <code>load_dataset("Manas200/shellm-data", split="train")</code>. Each row has the request, the command, where the row came from and on which distros the command ran.</li>
+    <li><b>Check a training file.</b> Clone <a href={code}>the repository</a> and run <code>python3 data/validate.py train.jsonl</code>. It checks the format and that no request equals a test question.</li>
+    <li><b>Train.</b> <code>python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run</code>. It does a full fine-tune with loss on the command only. The notes at the top of the file explain the options and how to resume.</li>
+    <li><b>Convert it.</b> <code>bash scripts/build_gguf.sh my-run</code> makes the 8-bit file that llama.cpp runs on a processor. It needs a built llama.cpp checkout; point <code>LLAMA_CPP</code> at it.</li>
+    <li><b>Score it honestly.</b> <code>scripts/score_v5.py</code> and the notes in <code>data/eval/exam_v5/README.md</code> show how to score a model on the practice questions, with two blind judges and planted wrong answers.</li>
+    <li><b>Change something and measure.</b> Add a skill, cap the phrasings differently or try another base model. Compare it with v19 on the same questions, and treat a gain under five points as noise.</li>
+  </ol>
 
   <h2 id="links">Take it with you</h2>
   <ul>

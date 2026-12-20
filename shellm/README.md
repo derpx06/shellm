@@ -1,6 +1,6 @@
 # shellm
 
-Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first.
+**Talk to your terminal.** Say what you want in plain words; the command is waiting on your prompt. Press Enter to run it, or change it first.
 Runs fully on your machine. Nothing is ever run for you.
 
 ```

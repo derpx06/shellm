@@ -6,7 +6,8 @@ import os, shutil, subprocess, sys, time
 
 STEPS = os.environ.get("SHELLM_STEPS", "").split("|")
 I = int(sys.argv[1]); CMD = sys.argv[sys.argv.index("--") + 1:]
-UTF8 = "utf" in (os.environ.get("LC_ALL") or os.environ.get("LC_CTYPE") or os.environ.get("LANG") or "").lower()
+_loc = (os.environ.get("LC_ALL") or os.environ.get("LC_CTYPE") or os.environ.get("LANG") or "").lower()
+UTF8 = _loc not in ("c", "posix") and os.environ.get("LANG", "").lower() not in ("c", "posix") and not any(w in _loc for w in ("ascii", "ansi_x3", "8859"))  # "en_IN" has no charset named, and is UTF-8 on every current system
 BASE = (63, 69, 105, 141, 177, 213)                      # indigo to pink
 PAL = BASE + BASE[-2:0:-1]                                # and back, so a moving gradient has no seam
 RING, TICK, DOT, BAR, TRACK = ("◜◠◝◞◡◟", "✓", "○", "━", "─") if UTF8 else ("|/-\\", "v", "o", "=", "-")
@@ -30,7 +31,7 @@ def block(state, t):
     done = I + (1 if state == "ok" else 0)
     within = 0 if state != "run" else 1 - 1 / (1 + t / 6)  # the running step fills slowly, never quite
     frac = min(1.0, (I + within) / len(STEPS)) if state == "run" else done / len(STEPS)
-    lines = ["  " + logo(t) + paint("2", "  your terminal, now fluent in plain English"), ""]
+    lines = ["  " + logo(t) + paint("2", "  talk to your terminal"), ""]
     for n, name in enumerate(STEPS):
         if n < I or (n == I and state == "ok"): lines.append(f"  {paint('1;32', TICK)}  {name}")
         elif n == I and state == "fail": lines.append(f"  {paint('1;31', 'x')}  {name}")

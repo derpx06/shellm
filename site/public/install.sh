@@ -3,12 +3,12 @@
 # Downloads one tagged shellm release and runs its install.sh (which adds Python if needed). Options are passed on: --yes
 set -eu
 main() {  # wrapped so a cut download runs nothing
-  VERSION=v0.5.4
+  VERSION=v0.5.5
   ARCHIVE="${SHELLM_ARCHIVE_URL:-https://github.com/derpx06/shellm/archive/refs/tags/$VERSION.tar.gz}"
   MODEL="${SHELLM_MODEL_URL:-https://huggingface.co/Manas200/shellm/resolve/main}"
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then  # a turning ring while the download runs
-    case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) FR="◜ ◠ ◝ ◞ ◡ ◟";; *) FR="| / - \\";; esac
+    case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in C|POSIX|*[Aa][Ss][Cc][Ii][Ii]*|*8859*) FR="| / - \\";; *) FR="◜ ◠ ◝ ◞ ◡ ◟";; esac
     curl -fsSL "$ARCHIVE" -o "$tmp/shellm.tar.gz" & pid=$!; k=0
     printf '\033[?25l'; while kill -0 "$pid" 2>/dev/null; do
       for f in $FR; do c=$(echo 63 69 105 141 177 213 | cut -d" " -f$((k % 6 + 1))); k=$((k + 1)); printf '\r  \033[1;38;5;%sm%s\033[0m Getting shellm %s ' "$c" "$f" "$VERSION"; sleep 0.08 2>/dev/null || sleep 1; kill -0 "$pid" 2>/dev/null || break; done

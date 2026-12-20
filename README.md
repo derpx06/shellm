@@ -2,7 +2,7 @@
 
 [Website and docs](https://shellm.derpx06.com) · [The full story](https://shellm.derpx06.com/story/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
 
-Say what you want; the command is waiting on your prompt. Press Enter to run it, or change it first.
+**Talk to your terminal.** Say what you want in plain words; the command is waiting on your prompt. Press Enter to run it, or change it first.
 Runs fully on your machine. Nothing is ever run for you.
 
 ```
