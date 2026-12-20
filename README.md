@@ -1,4 +1,5 @@
 # shellm
+<img width="1649" height="689" alt="image" src="https://github.com/user-attachments/assets/8921682b-ac44-4773-954d-a8f25b3b2f53" />
 
 [Website and docs](https://shellm.derpx06.com) · [How it was built](https://shellm.derpx06.com/how-it-was-built/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
 
