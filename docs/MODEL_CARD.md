@@ -8,7 +8,7 @@ tags: [shell, linux, command-line, gguf]
 
 The model behind [shellm](https://github.com/derpx06/shellm): it turns a plain-words request into **one** Linux shell command. It is a Qwen2.5-Coder-0.5B-Instruct fine-tune, 8-bit GGUF (about 530 MB).
 
-- Code and issues: https://github.com/derpx06/shellm · Training data: https://huggingface.co/datasets/Manas200/shellm-data · Story of how it was made: https://shellm.derpx06.com/story/
+- Code and issues: https://github.com/derpx06/shellm · Training data: https://huggingface.co/datasets/Manas200/shellm-data · How it was built: https://shellm.derpx06.com/how-it-was-built/
 - File: `shellm-q8.gguf`, sha256 `e54e80cfdf1d338f7cb939d1a933ccc244e9a435f10b3be1889656228220c7f1`
 - Install and use it through the tool: `curl -fsSL https://shellm.derpx06.com/install.sh | sh`
 - Prompt: system `Convert the request to one Linux shell command. Output only the command.`, user `[tag] request` (tag: posix, debian, rhel, arch, alpine or suse).

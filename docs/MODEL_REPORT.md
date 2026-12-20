@@ -135,7 +135,7 @@ The 71,996-row version above is kept as `train_v14_before_last_round.jsonl`.
 
 - Added: the last round's rows, older rows for missing commands and rare tools, 888 rows with spaced file names,
   280 rows for everyday tasks that had none (`data/add_extra.py`, `data/add_spaces.py`).
-- Two Haiku readings of every added row (148 sheets each) caught 96.3% and 91.6% of planted errors. Weak sheets were
+- Two model readings of every added row (148 sheets each) caught 96.3% and 91.6% of planted errors. Weak sheets were
   read again and the flags combined; two second-reading sheets stayed below 70%.
 - 157 rows repaired (checked command or rewritten sentence), 851 set aside by these readings.
 - Integrity: 0 duplicate rows, 0 questions with two answers, 0 syntax errors, blind exam unchanged.

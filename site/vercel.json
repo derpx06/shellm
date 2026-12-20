@@ -3,13 +3,13 @@
  "outputDirectory": "dist",
  "redirects": [
   {
-   "source": "/how-it-was-built",
-   "destination": "/story/",
+   "source": "/story",
+   "destination": "/how-it-was-built/",
    "permanent": true
   },
   {
-   "source": "/how-it-was-built/",
-   "destination": "/story/",
+   "source": "/story/",
+   "destination": "/how-it-was-built/",
    "permanent": true
   }
  ]

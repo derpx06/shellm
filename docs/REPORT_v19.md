@@ -106,7 +106,7 @@ The usual mistake, in every model, is one wrong detail: a missing option or the 
 | Qwen3.5-0.8B | 0.65 s | 1,075 MB |
 
 ## How it was checked
-- Two blind Haiku judges, a third only on disagreements. Deliberately wrong answers were mixed in; the judges caught 97-100%.
+- Two blind model judges, a third only on disagreements. Deliberately wrong answers were mixed in; the judges caught 97-100%.
 - The basic test showed that V16 was weak on short requests, and V19's data change came from that. Its test questions were kept out of training, but the basic score is still a somewhat friendly measure for V19. The hard test was not used for that decision.
 - The final set (1,910 questions) was not touched: no model cleared the bar that would justify using it.
 

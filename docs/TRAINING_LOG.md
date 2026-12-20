@@ -14,7 +14,7 @@ q35 pre-checks done on the laptop: loads as Qwen3_5ForCausalLM with no missing w
 160 basic requests (tag arch), properly judged 15 Dec 04:34: v14 85.0%, v18 plain 84.4%, v16 80.0% (gaps within chance, p=0.14-0.20). This replaces the exact-match figures (97/82/84 of 160), which overstated v16's weakness. Data: outputs/eval/basic/.
 Note: outputs/gguf/shellm-q8.gguf now holds v16 (changed 15 Dec 04:07, v14 moved to outputs/gguf/old_v14; not by these runs). The real v14 copy: ~/.local/share/shellm/model_backup_v14/.
 
-Rules: keep resubmitting until each run completes; one copy of a run per free GPU; no install without the user's OK; Haiku agents: no fixed limit (user, 2026-12-15), quality first; still reuse outputs/eval/grades.json. Grade as before: two judges, third only on ties (user: no extra third agent).
+Rules: keep resubmitting until each run completes; one copy of a run per free GPU; no install without the user's OK; model agents: no fixed limit (user, 2026-12-15), quality first; still reuse outputs/eval/grades.json. Grade as before: two judges, third only on ties (user: no extra third agent).
 
 ## To score a finished run
 1. q8 GGUF into `outputs/gguf_<run>/`.

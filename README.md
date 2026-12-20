@@ -1,6 +1,6 @@
 # shellm
 
-[Website and docs](https://shellm.derpx06.com) · [The full story](https://shellm.derpx06.com/story/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
+[Website and docs](https://shellm.derpx06.com) · [How it was built](https://shellm.derpx06.com/how-it-was-built/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
 
 **Talk to your terminal.** Say what you want in plain words; the command is waiting on your prompt. Press Enter to run it, or change it first.
 Runs fully on your machine. Nothing is ever run for you.
@@ -101,5 +101,5 @@ against a misbehaving local server), `python shellm/test_daemon.py` (breaks the 
 - **The program** (this repository): https://github.com/derpx06/shellm. Read the code, report a wrong answer, or send a fix.
 - **The model**: https://huggingface.co/Manas200/shellm. One 530 MB file; the installer downloads it for you.
 - **The training data**: https://huggingface.co/datasets/Manas200/shellm-data. 181,048 request and command pairs, free to use and to build on, with a plain-language description of where every row came from.
-- **How it was made, including what went wrong**: https://shellm.derpx06.com/story/
+- **How it was made, including what went wrong**: https://shellm.derpx06.com/how-it-was-built/
 - **Website, install and docs**: https://shellm.derpx06.com

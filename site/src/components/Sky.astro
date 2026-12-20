@@ -33,7 +33,11 @@ const ranges = [["back", ".46", 26], ["middle", ".28", 56], ["front", ".08", 96]
     <span class="bit s2" style="--in:-240px" data-out="1" data-depth="20" data-s=".14"><Doodle name="spark" class="mauve" /></span>
   </div>
   <div class="title">
-    <a class="chip" href="/changelog/">✦ Version 0.5.5 is out</a>
+    <div class="chips">
+      <a class="chip" href="/changelog/">✦ Version 0.5.5 is out</a>
+      <a class="chip" href="https://huggingface.co/Manas200/shellm" target="_blank" rel="noopener">Model ↗</a>
+      <a class="chip" href="https://huggingface.co/datasets/Manas200/shellm-data" target="_blank" rel="noopener">Dataset ↗</a>
+    </div>
     <h1 aria-label="shellm">
       <svg class="prompt-mark" viewBox="0 0 40 64" aria-hidden="true"><path pathLength="1" d="M8 12 L31 32 L8 52" /></svg>
       <span class="word" aria-hidden="true">shellm</span>
@@ -104,6 +108,7 @@ const says: [string, string][] = JSON.parse(term.dataset.says!);
   .night-sky .title { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(100% - 40px, 640px); margin-inline: auto; padding-block: 96px 56px; }
   .night-sky .chip { padding: 5px 16px; border: 1px solid #ffffff40; border-radius: 99px; font-size: .8rem; font-weight: 500; text-decoration: none; transition: background .2s; }
   .night-sky .chip:hover { background: #ffffff14; }
+  .night-sky .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .night-sky h1 { font-size: clamp(3.8rem, 10vw, 6.2rem); font-weight: 750; letter-spacing: -.06em; line-height: 1; margin-top: 14px; text-shadow: 0 12px 40px #000c; }
   .night-sky .what { margin-top: 12px; font-size: clamp(1.25rem, 2.8vw, 1.7rem); font-weight: 500; letter-spacing: -.02em; text-wrap: balance; }
   .term { width: 100%; margin-block: 30px 20px; text-align: left; border-radius: 18px; border: 1px solid #ffffff2b; background: #090a0eb3; -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 30px 60px -30px #000; }

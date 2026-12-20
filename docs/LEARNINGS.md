@@ -43,7 +43,7 @@ Eval v2: 12 writers → 1,440 items → filtering → 724, frozen with `evalv2.s
 
 **Metrics**
 - *Exact* = matches gold or a listed alternative. A lower bound.
-- *Judged* = exact or Gemini says "equivalent". An upper bound: for v5 on dev, Gemini 66.2%, but an independent Haiku cross-check says about 60–61% (Gemini accepted ~16 of 76 wrong answers). Quote **~61%** for v5.
+- *Judged* = exact or Gemini says "equivalent". An upper bound: for v5 on dev, Gemini 66.2%, but an independent cross-check by a second model says about 60–61% (Gemini accepted ~16 of 76 wrong answers). Quote **~61%** for v5.
 - Judge validation on mutated answers (0% false accepts on wrong, 5% on near-misses) looked far better than its behaviour on real model mistakes. Validate judges on real errors.
 - Judge verdicts are not perfectly stable run to run; cache them (`outputs/judge/evalv2_cache.json`) and give identical (item, answer) pairs one verdict.
 - Gate: `scripts/regression_gate.py` (strong-set loss ≤ 3%, no core slice worse by ≥3 questions and ≥10 points, net ≥ −2).
@@ -186,7 +186,7 @@ Where errors actually come from: not coverage. Rank correlation between training
 
 - Compute was almost entirely free Colab and the laptop. No rented GPU run is recorded.
 - A GCP budget alert (INR 10,000) was created and a spot VM create command was issued (`gcp/ledger.log`); actual GCP spend **(unverified)**.
-- LLM work: Haiku/Sonnet subagents and a Gemini API judge. **No spend ledger exists**, so the total against the $200 cap is **(unverified)**.
+- LLM work: language-model subagents and a Gemini API judge. **No spend ledger exists**, so the total against the $200 cap is **(unverified)**.
 
 ## 12. shellm findings so far (2026-12-09, work in progress)
 
