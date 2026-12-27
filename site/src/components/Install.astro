@@ -1,17 +1,23 @@
 ---
-const cmd = "curl -fsSL https://shellm.derpx06.com/install.sh | sh";
+import { CMD } from "../lib/site.js";
+const { hint, cmd = CMD } = Astro.props;
 ---
-<div class="install glass">
-  <span aria-hidden="true">$</span><code>{cmd.split(/(?<=\.com\/)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</code>
+{hint && <ol class="how" aria-label="How to install"><li><b>1</b> Copy this line</li><li><b>2</b> Paste it into your terminal</li><li><b>3</b> Press Enter</li></ol>}
+<div class="install">
+  <code><b aria-hidden="true">$ </b>{cmd.split(/(?<=\.com\/)/).map((part, i) => <Fragment>{i > 0 && <wbr />}{part}</Fragment>)}</code>
   <button type="button" data-copy={cmd} aria-label="Copy the install command">Copy</button><span class="sr" role="status" aria-live="polite"></span>
 </div>
+{hint && <p class="what">Free and open source. It installs shellm on Linux, or WSL on Windows. It downloads the model (531 MB), and asks before it changes your shell setup.</p>}
 <style>
-  .install { display: flex; align-items: center; gap: 8px; max-width: 700px; padding: 12px 12px 12px 16px; border-radius: 18px; }
-  span { font-family: var(--mono); color: var(--soft); }
-  code { flex: 1; min-width: 0; white-space: nowrap; overflow-x: auto; font-size: .8rem; }
-  /* on a phone the whole command must be readable, so it wraps */
-  @media (max-width: 620px) { code { white-space: normal; overflow-wrap: break-word; font-size: .76rem; line-height: 1.6; } }
-  button { flex: none; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: .8rem; min-width: 68px; }
+  .what { max-width: 62ch; font-size: .86rem; color: var(--on-cobalt); }
+  .install { display: flex; align-items: center; gap: 12px; max-width: 640px; padding: 10px 10px 10px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-align: left; }
+  code { flex: 1; min-width: 0; font-size: .82rem; line-height: 1.6; overflow-wrap: break-word; }
+  b { color: var(--accent); }
+  .how { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; list-style: none; font-size: .9rem; font-weight: 600; color: var(--ink); }
+  .how li { display: flex; align-items: center; gap: 8px; }
+  .how b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: .74rem; }
+  @media (max-width: 360px) { code { font-size: .72rem; } }
+  button { flex: none; min-width: 72px; height: 34px; border: 0; border-radius: 7px; background: var(--ink); color: #000; font-size: .82rem; font-weight: 600; }
 </style>
 <script>
   document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach(b => b.onclick = async () => {

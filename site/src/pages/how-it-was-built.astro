@@ -1,6 +1,6 @@
 ---
 import Doc from "../layouts/Doc.astro";
-const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["first", "The first attempt"], ["restart", "Starting over"], ["process", "The process, step by step"], ["data", "What the data is made of"], ["tests", "How it was tested"], ["training", "Teaching the model"], ["middle", "The long middle"], ["failed", "What did not work"], ["wrong", "What went wrong"], ["tool", "From model to tool"], ["end", "Where it ended"], ["unknown", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
+const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["first", "The first attempt"], ["restart", "Starting over"], ["process", "The process, step by step"], ["data", "What the data is made of"], ["tests", "How it was tested"], ["training", "Teaching the model"], ["middle", "The long middle"], ["failed", "What did not work"], ["wrong", "What went wrong"], ["tool", "From model to tool"], ["end", "Where it ended"], ["beta", "Beta 1"], ["unknown", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
 const model = "https://huggingface.co/Manas200/shellm";
 const data = "https://huggingface.co/datasets/Manas200/shellm-data";
 const code = "https://github.com/derpx06/shellm";
@@ -30,7 +30,7 @@ const code = "https://github.com/derpx06/shellm";
   </ul>
 
   <h2 id="process">The process, step by step</h2>
-  <p>This is what a row went through before it could teach the model anything. The final <a href={data}>training set</a> has 181,048 of them.</p>
+  <p>This is what a row went through before it could teach the model anything. The released model learned from 181,048 of them, and beta 1 from 265,724 (<a href={data}>training set</a>).</p>
   <ol>
     <li><b>List the skills.</b> About 2,500 everyday jobs, such as "show disk usage by folder", "stop a service", "find large files" or "remove a line from the crontab". Each skill is one idea, not one command.</li>
     <li><b>Write the command forms once.</b> For each skill, the correct commands are written down a single time, with slots for the values: a file name, a port, a user, a package.</li>
@@ -46,6 +46,7 @@ const code = "https://github.com/derpx06/shellm";
   <p>The judges were weaker than they looked. On one model, Gemini called 66.2% of the answers equivalent, while an independent check put it nearer 61%. After that, an exact-match score always sat beside any judged one.</p>
 
   <h2 id="data">What the data is made of</h2>
+  <p>The released model (v19) was built from these. What beta 1 added is <a href="#beta">further down</a>.</p>
   <ul>
     <li><b>Skill templates and combinations:</b> 81,638 rows (57,855 and 23,783).</li>
     <li><b>tldr-pages, ALFA and NL2Bash:</b> 28,694 rows (20,596, 6,500 and 1,598). Raw ALFA was about half junk, so only a fraction was usable.</li>
@@ -95,7 +96,15 @@ const code = "https://github.com/derpx06/shellm";
   <p>The model cannot see your computer, so shellm wraps it in checks: does the syntax parse, does the program exist, are the flags in its manual, was a file name invented? An invented name is replaced with a gap for you to fill. Risky commands get a mark. The command lands on your prompt and waits for you to press Enter. Nothing is ever run for you.</p>
 
   <h2 id="end">Where it ended</h2>
-  <p>The released model scores about 50% on the hard 1,000-question test and 86% on everyday requests, with a margin of roughly three points on the first and six on the second. On the hard set, roughly one answer in three is still wrong, so every command should be read before it runs.</p>
+  <p>The released model scores about 50% on the hard 1,000-question test and 86% on everyday requests, with a margin of roughly three points on the first and six on the second. On the hard set about half the answers are still wrong, so every command should be read before it runs.</p>
+
+  <h2 id="beta">After the release: beta 1</h2>
+  <p>Later rounds added everyday requests, many of them badly typed: desktop, media, network, packages and system jobs. For these, language models wrote the commands as well as the requests, so each pair had to parse as shell and get past two model judges. The training file grew to 265,724 rows. The last three rounds were then averaged into one model, published on 28 December as <b>0.6.0 beta 1</b>.</p>
+  <ul>
+    <li><b>Everyday requests (676):</b> 95.1% on simple ones, 80.7% on medium, 49.5% on hard. This set helped choose the model.</li>
+    <li><b>The locked final exam (1,910 hard questions):</b> 59.5%.</li>
+  </ul>
+  <p>It is opt-in: <code>curl -fsSL https://shellm.derpx06.com/install-beta.sh | sh</code></p>
 
   <h2 id="unknown">What is not known</h2>
   <ul>
@@ -133,7 +142,7 @@ const code = "https://github.com/derpx06/shellm";
   <h2 id="links">Take it with you</h2>
   <ul>
     <li><a href={model}>The model</a>: one 531 MB file, with a short example for using it in your own code.</li>
-    <li><a href={data}>The complete dataset</a>: all 181,048 rows, where each came from, and how to load it.</li>
+    <li><a href={data}>The complete dataset</a>: all 265,724 rows, where each came from, and how to load it.</li>
     <li><a href={code}>The code</a>: the tool, the training script and the checks. The detailed numbers are in <code>docs/REPORT_v19.md</code> and <code>docs/LEARNINGS.md</code>.</li>
     <li><a href={code + "/issues"}>Tell us about a wrong answer</a>.</li>
   </ul>

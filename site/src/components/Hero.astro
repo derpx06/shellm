@@ -1,0 +1,47 @@
+---
+// One hero in the site's own palette: a cobalt night over the mountains, the headline, a live terminal, install.
+import Install from "./Install.astro";
+import HeroTerm from "./HeroTerm.astro";
+---
+<header class="hero">
+  <div class="sky" aria-hidden="true">
+    <img class="stars" src="/hero/sky.webp" alt="" fetchpriority="high" data-s=".55" data-depth="-10">
+    <img class="ridge back" src="/hero/back.webp" alt="" data-s=".38" data-depth="-18">
+    <img class="ridge middle" src="/hero/middle.webp" alt="" data-s=".22" data-depth="-32">
+    <img class="ridge front" src="/hero/front.webp" alt="" data-s=".07" data-depth="-52">
+  </div>
+  <div class="wrap inner">
+    <h1 data-s=".4" data-depth="8">Talk to your <span>terminal</span></h1>
+    <p class="sub" data-s=".4" data-depth="8">Say it in plain English. The Linux command lands on your prompt, and you decide whether to run it.</p>
+    <div class="stage">
+      <img class="shell" data-s="-.22" data-depth="44" src="/art/conch.webp" width="1112" height="1036" alt="A banded seashell, lit warm from one side">
+      <HeroTerm />
+    </div>
+    <div class="get"><Install hint /></div>
+  </div>
+</header>
+<style>
+  .hero { position: relative; isolation: isolate; min-height: calc(100svh - 64px); overflow: hidden; background: var(--cobalt); }
+  .sky { position: absolute; inset: 0; z-index: -1; isolation: isolate; background: var(--cobalt); }
+  .sky img { will-change: translate; position: absolute; max-width: none; pointer-events: none; user-select: none; }
+  .stars { top: -20px; left: -30px; width: calc(100% + 60px); height: 75%; object-fit: cover; mix-blend-mode: screen; opacity: .55; mask-image: linear-gradient(#000 40%, transparent); }
+  /* grey rock multiplied into the cobalt: the same mountains, in the site's blue */
+  .ridge { left: -40px; bottom: -14px; width: calc(100% + 80px); height: max(44%, 27vw); object-fit: cover; object-position: 50% 100%; mix-blend-mode: multiply; filter: brightness(1.7); }
+  .sky::after { content: ""; position: absolute; inset: auto 0 0; height: 24%; background: linear-gradient(transparent, var(--bg)); }
+  .inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding-block: 104px 40px; }
+  h1 { font-size: clamp(3.8rem, min(10.4vw, 17svh), 9.6rem); line-height: .9; white-space: nowrap; }
+  h1 span { color: var(--accent); }
+  .sub { max-width: 56ch; margin-top: 18px; font-size: 1.14rem; color: var(--on-cobalt); }
+  .stage { position: relative; width: min(720px, 100%); margin: clamp(20px, 3.4svh, 44px) 0 14px; }
+  .stage > :global(.win) { position: relative; }
+  .shell { position: absolute; z-index: 1; right: -276px; top: 30px; width: 290px; height: auto; filter: drop-shadow(0 24px 34px #00000099); pointer-events: none; }
+  .get { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(720px, 100%); }
+  .get > :global(.install) { width: 100%; max-width: none; }
+  @media (max-width: 1240px) { .shell { width: 170px; right: -146px; top: 90px; } }
+  @media (max-width: 1000px) { .shell { display: none; } }
+  @media (max-width: 900px) {
+    h1 { white-space: normal; font-size: clamp(3.6rem, 17vw, 7rem); }
+    .inner { padding-block: 96px 56px; }
+    .shell { display: none; }
+  }
+</style>

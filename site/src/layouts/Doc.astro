@@ -4,10 +4,11 @@ import Base from "./Base.astro";
 const { title, description, intro, toc = [] } = Astro.props;
 ---
 <Base title={`${title} | shellm`} description={description}>
+  <header class="doc-head"><div class="wrap"><h1>{title}</h1>{intro && <p class="intro">{intro}</p>}</div></header>
   <div class="wrap doc">
     <aside>{toc.length > 0 && <nav aria-label="On this page"><p>On this page</p>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>}</aside>
     {toc.length > 0 && <details class="mtoc"><summary>On this page</summary><div>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</div></details>}
-    <article><h1>{title}</h1>{intro && <p class="intro">{intro}</p>}<slot /></article>
+    <article><slot /></article>
   </div>
 </Base>
 <script>
@@ -25,12 +26,13 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc aside nav { position: sticky; top: 100px; font-size: .88rem; }
   .doc aside p { color: var(--soft); padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
   .doc aside a { display: block; padding: 6px 0; color: var(--soft); text-decoration: none; } .doc aside a:hover, .doc aside a[aria-current] { color: var(--ink); }
-  .doc h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); }
-  .doc .intro { font-size: 1.1rem; color: var(--soft); margin-top: 18px; }
-  .doc h2 { font-size: 1.5rem; letter-spacing: -.025em; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line);  }
+  .doc-head { background: var(--cobalt); padding-block: 120px 56px; }
+  .doc-head .intro { max-width: 58ch; margin-top: 18px; font-size: 1.12rem; color: var(--on-cobalt); }
+  .doc article > :first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+  .doc h2 { font-size: 2.1rem; line-height: 1; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line);  }
   .doc article p, .doc article li { color: var(--soft); margin-top: 14px; }
   .doc article ul, .doc article ol { padding-left: 20px; }
-  .doc pre { margin-top: 18px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--edge); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
+  .doc pre { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
   .doc code { color: var(--ink); overflow-wrap: anywhere; } .doc pre code { overflow-wrap: normal; }
   .doc .scroll { margin-top: 18px; }
   .doc .install { margin-top: 18px; }
@@ -43,8 +45,7 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc aside p { border: 0; color: var(--ink); }
   .doc aside a { padding-left: 14px; border-left: 1px solid var(--line); transition: color .2s, border-color .2s; }
   .doc aside a[aria-current] { border-left-color: var(--accent); }
-  .doc h1 { letter-spacing: -.04em; }
-  .doc .scroll { border: 1px solid var(--line); border-radius: 14px; background: var(--glass); box-shadow: var(--edge); }
+  .doc .scroll { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
   .doc .scroll th, .doc .scroll td { padding: 12px 18px; }
   .doc .scroll th { background: #ffffff08; }
   .doc .scroll tr:last-child td { border-bottom: 0; }
@@ -53,7 +54,7 @@ const { title, description, intro, toc = [] } = Astro.props;
   .mtoc { display: none; }
   .doc h2 { scroll-margin-top: 96px; }
   @media (max-width: 900px) {
-    .mtoc { display: block; margin-bottom: 26px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--glass); box-shadow: var(--edge); }
+    .mtoc { display: block; margin-bottom: 26px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); }
     .mtoc summary { list-style: none; cursor: pointer; padding: 14px 18px; font-size: .92rem; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
     .mtoc summary::-webkit-details-marker { display: none; }
     .mtoc summary::after { content: "+"; font-size: 1.2rem; color: var(--soft); }
@@ -61,7 +62,6 @@ const { title, description, intro, toc = [] } = Astro.props;
     .mtoc div { display: grid; padding: 2px 18px 12px; max-height: 60vh; overflow-y: auto; }
     .mtoc a { padding: 9px 0; font-size: .92rem; color: var(--soft); text-decoration: none; border-top: 1px solid var(--line); }
     .mtoc a:hover { color: var(--ink); }
-    .doc h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
     .doc .scroll { overflow-x: auto; }
   }
 </style>

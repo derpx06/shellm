@@ -1,0 +1,46 @@
+---
+// Four ways you stay in charge, each shown with what the tool really does (README, recorded answers, --explain).
+import { answer } from "../lib/site.js";
+import explain from "../data/explain.json";
+const tar = "tar -xzf backup.tar.gz";
+---
+<div class="moves" data-stagger>
+  <article>
+    <div class="term"><p><b>$</b> shellm show hidden files</p><p class="go"><b>$</b> <span data-type>{answer("show hidden files").c}</span><i></i></p></div>
+    <h3>It waits for you</h3>
+    <p>The command lands on your prompt and stops there. <kbd>Enter</kbd> runs it, or change it, or delete it.</p>
+  </article>
+  <article>
+    <div class="term"><p><b>$</b> shellm ping a server</p><p class="go"><b>$</b> <span data-type>ping6</span> <span class="gap">host?</span></p></div>
+    <h3>A gap, not a guess</h3>
+    <p>You did not name the server, so it leaves the space open for you and puts the cursor there.</p>
+  </article>
+  <article>
+    <div class="term"><p><b>$</b> <span data-type>what is using port 8080</span></p><p class="keys"><kbd>Alt</kbd><kbd>E</kbd></p><p class="go"><b>$</b> {answer("what is using port 8080").c}</p></div>
+    <h3>Type, then press Alt-E</h3>
+    <p>Your words turn into the command right where you typed them. Press it again for up to three answers.</p>
+  </article>
+  <article>
+    <div class="term"><p><b>$</b> <span data-type>shellm --explain '{tar}'</span></p><pre class="go">{explain[tar].join("\n")}</pre></div>
+    <h3>Ask before you trust</h3>
+    <p>Paste any command and it says what each part does and how risky it is. It is never run.</p>
+  </article>
+</div>
+<style>
+  .moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  article { display: flex; flex-direction: column; padding: 10px 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; transition: border-color .3s, translate .4s cubic-bezier(.2, .8, .2, 1); }
+  article:hover { border-color: var(--accent); translate: 0 -6px; }
+  .term { flex: 1; min-height: 124px; padding: 14px; background: var(--deep); border-radius: 10px; font: 400 .78rem/1.7 var(--mono); overflow-wrap: anywhere; }
+  b { color: var(--accent); }
+  .go { font-weight: 600; font-size: .9rem; color: #fff; }
+  pre.go { font: 400 .68rem/1.6 var(--mono); color: var(--soft); white-space: pre-wrap; margin-top: 6px; }
+  i { display: inline-block; width: .55em; height: 1.05em; margin-left: 3px; vertical-align: -.18em; background: var(--accent); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .gap { padding: 2px 10px; border: 1px dashed var(--accent); border-radius: 6px; color: var(--accent); font-weight: 400; font-size: .86rem; }
+  .keys { display: flex; gap: 8px; margin-block: 8px; }
+  h3 { margin: 14px 8px 4px; font: 800 1.45rem/1 var(--display); text-transform: uppercase; }
+  article > p { margin-inline: 8px; font-size: .84rem; color: var(--soft); }
+  kbd { padding: 3px 11px; border: 1px solid var(--line-2); border-bottom-width: 3px; border-radius: 7px; background: var(--raised); font: 600 .8rem var(--mono); color: var(--ink); }
+  @media (max-width: 1000px) { .moves { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .moves { grid-template-columns: minmax(0, 1fr); } .term { min-height: 0; } }
+</style>

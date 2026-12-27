@@ -1,0 +1,96 @@
+{
+ "ls": [
+  "  ls - list directory contents"
+ ],
+ "lsof -i :8080": [
+  "  lsof - list open files",
+  "    -i             show network connections (:N picks a port)"
+ ],
+ "find / -size +100M": [
+  "  find - search for files in a directory hierarchy"
+ ],
+ "ps aux --sort=-%mem | head -n <␣>": [
+  "  ps - report a snapshot of the current processes.",
+  "  head - output the first part of files",
+  "    --sort         sort by memory, largest first"
+ ],
+ "ping6 ␣": [],
+ "git reset HEAD~": [
+  "  git - the stupid content tracker"
+ ],
+ "chmod +x app.py": [
+  "  chmod - change file mode bits"
+ ],
+ "find . -name '*.py' -print0 | xargs -0 grep -l TODO": [
+  "  find - search for files in a directory hierarchy",
+  "  grep - print lines that match patterns",
+  "    -name          match file names with this pattern",
+  "    -print0        end each name with a NUL byte",
+  "    -l             print only names of FILEs with selected lines"
+ ],
+ "tar -xzf backup.tar.gz": [
+  "  tar - an archiving utility",
+  "    -xzf           extract from a gzip-compressed archive file"
+ ],
+ "lsof -t -i :3000 | xargs -r kill": [
+  "  lsof - list open files",
+  "  kill - terminate a process",
+  "    -t             print only bare process IDs, one per line",
+  "    -i             show network connections (:N picks a port)"
+ ],
+ "rm -rf build": [
+  "  rm - remove files or directories",
+  "    -r             remove directories and their contents recursively",
+  "    -f             ignore missing files and never prompt"
+ ],
+ "find logs -type f -name '*.log' -delete": [
+  "  find - search for files in a directory hierarchy",
+  "    -type          match regular files only",
+  "    -name          match file names with this pattern",
+  "    -delete        delete each matched entry"
+ ],
+ "git push --force-with-lease <r> <b>": [
+  "  git - the stupid content tracker"
+ ],
+ "git log --oneline": [
+  "  git - the stupid content tracker"
+ ],
+ "find . -empty": [
+  "  find - search for files in a directory hierarchy",
+  "    -empty         match zero-size files or empty directories"
+ ],
+ "uptime -p": [
+  "  uptime - Tell how long the system has been running.",
+  "    -p             -p, --pretty show uptime in pretty format"
+ ],
+ "free -m": [
+  "  free - Display amount of free and used memory in the system",
+  "    -m             show output in mebibytes"
+ ],
+ "git switch fix": [
+  "  git - the stupid content tracker"
+ ],
+ "apt install htop": [],
+ "dnf install htop": [],
+ "pacman -S htop": [
+  "  pacman - package manager utility",
+  "    -S             sync: install packages from the repositories"
+ ],
+ "apk add htop": [],
+ "zypper install htop": [],
+ "apt update && apt full-upgrade": [],
+ "dnf upgrade": [],
+ "pacman -Syu": [
+  "  pacman - package manager utility",
+  "    -S             sync: install packages from the repositories"
+ ],
+ "apk upgrade": [],
+ "zypper update": [],
+ "apt remove nginx": [],
+ "dnf remove nginx": [],
+ "pacman -R nginx": [
+  "  pacman - package manager utility"
+ ],
+ "apk del nginx": [],
+ "zypper remove nginx": []
+}

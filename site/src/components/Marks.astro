@@ -1,0 +1,146 @@
+---
+// The four warning levels as an inspector: a recorded command, the mark shellm puts on it, and a picture of what it would touch.
+// The picture is an illustration of what each command does; nothing is run.
+import { answer } from "../lib/site.js";
+const levels = [
+  { k: "red", mark: "!!", name: "Can destroy data", verdict: "Read it twice. There is no undo.", asks: [
+    ["delete everything in build", [["notes.txt", "kept"], ["app.py", "kept"], ["build/", "gone"], ["build/app.o", "gone"], ["logs/app.log", "kept"]]],
+    ["delete all log files in logs", [["app.py", "kept"], ["logs/", "kept"], ["logs/app.log", "gone"], ["photos.zip", "kept"]]],
+    ["force push my branch", [["your branch", "kept"], ["the branch on the server", "gone"], ["commits only the server had", "gone"]]],
+  ] },
+  { k: "yellow", mark: "!", name: "Know this first", verdict: "Services, packages or the whole system. Know what you are asking.", asks: [
+    ["remove nginx", [["nginx", "gone"], ["your own files", "kept"]]],
+    ["update everything", [["installed packages", "changed"], ["your own files", "kept"]]],
+    ["stop the docker container web", [["container web", "changed"], ["its image", "kept"]]],
+  ] },
+  { k: "change", mark: "~", name: "Changes something", verdict: "Your files or settings will not be the same afterwards.", asks: [
+    ["undo my last commit but keep the changes", [["the last commit", "gone"], ["your edited files", "kept"]]],
+    ["make app.py executable", [["notes.txt", "kept"], ["app.py", "changed"]]],
+    ["compress the logs folder into logs.tar.gz", [["logs/app.log", "read"], ["logs.tar.gz", "new"]]],
+  ] },
+  { k: "safe", mark: "ok", name: "Only looks", verdict: "Every part is a known read-only command. Nothing changes.", asks: [
+    ["show hidden files", [["notes.txt", "read"], ["app.py", "read"], ["logs/", "read"], ["photos.zip", "read"]]],
+    ["what is using port 8080", [["port 8080", "read"]]],
+    ["show free memory", [["memory", "read"]]],
+  ] },
+];
+const WORD = { gone: "gone", changed: "changed", new: "created", read: "only read", kept: "untouched" };
+const panels = levels.flatMap((l, li) => l.asks.map(([q, rows], i) => ({ li, i, q, rows, ...answer(q), level: l })));
+---
+<div class="inspect" data-level="red">
+  <div class="levels" role="group" aria-label="Warning level">
+    {levels.map((l, i) => <button type="button" data-level={l.k} aria-pressed={i === 0 ? "true" : "false"}><b aria-hidden="true">{l.mark}</b><strong>{l.name}</strong></button>)}
+  </div>
+  {panels.map((p, n) => <div class:list={["case", { done: n === 0 }]} data-n={n} data-level={p.level.k} hidden={n !== 0}>
+    <div class="screen">
+      <p class="ask">$ shellm {p.q}</p>
+      <p class="cmd"><span>$</span> <code data-full={p.c}>{p.c}</code><i aria-hidden="true"></i></p>
+      <p class="said">{p.level.k === "safe" ? "no mark: it only looks" : `${p.level.mark} ${p.level.name.toLowerCase()}${p.why && p.why.toLowerCase() !== p.level.name.toLowerCase() ? `: ${p.why}` : ""}`}</p>
+      <p class="verdict">{p.level.verdict}</p>
+    </div>
+    <div class="touch">
+      <p class="title">What it would touch <em>an illustration</em></p>
+      <ul>{p.rows.map(([name, state]) => <li data-s={state}><span class="nm">{name}</span><span class="st">{WORD[state]}</span></li>)}</ul>
+    </div>
+  </div>)}
+  <div class="foot">
+    <div class="more" role="group" aria-label="Another example">{[0, 1, 2].map(i => <button type="button" data-ex={i} aria-pressed={i === 0 ? "true" : "false"}>Example {i + 1}</button>)}</div>
+    <button type="button" class="auto">Pause</button>
+  </div>
+</div>
+<script>
+  import gsap from "gsap";
+  gsap.config({ nullTargetWarn: false }); // not every example has a row of each kind
+  document.querySelectorAll<HTMLElement>(".inspect").forEach(root => {
+    const cases = [...root.querySelectorAll<HTMLElement>(".case")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const button = root.querySelector<HTMLButtonElement>(".auto")!;
+    let n = 0, auto = !still, seen = false, tl: gsap.core.Timeline | undefined;
+    const show = (next: number) => {
+      n = next;
+      const c = cases[n], level = c.dataset.level!;
+      cases.forEach(x => (x.hidden = x !== c));
+      root.dataset.level = level;
+      root.querySelectorAll<HTMLElement>("button[data-level]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === level)));
+      root.querySelectorAll<HTMLElement>("[data-ex]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.ex) === n % 3)));
+      tl?.kill();
+      cases.forEach(x => x.classList.remove("done"));
+      const code = c.querySelector("code")!, full = code.dataset.full!;
+      if (still) return c.classList.add("done");
+      const typed = { n: 0 };
+      tl = gsap.timeline()
+        .to(typed, { n: full.length, duration: Math.min(1, full.length * .028), ease: "none", onStart: () => { code.textContent = ""; }, onUpdate: () => { code.textContent = full.slice(0, Math.round(typed.n)); } }, 0)
+        .fromTo(c.querySelector(".said"), { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, duration: .35 }, ">")
+        .fromTo(c.querySelectorAll("li"), { autoAlpha: 0, x: 34 }, { autoAlpha: 1, x: 0, stagger: .07, duration: .4, ease: "power3.out" }, "<")
+        .call(() => c.classList.add("done"), [], ">")
+        .fromTo(c.querySelectorAll('li[data-s="gone"]'), { x: 0 }, { keyframes: { x: [0, -9, 8, -6, 4, 0] }, duration: .45, stagger: .08 }, ">")
+        .fromTo(c.querySelectorAll('li[data-s="changed"], li[data-s="new"]'), { scale: 1 }, { scale: 1.04, yoyo: true, repeat: 1, duration: .22, stagger: .08 }, "<");
+    };
+    const setAuto = (on: boolean) => { auto = on; button.textContent = on ? "Pause" : "Play"; };
+    button.hidden = still;
+    setInterval(() => { if (auto && seen && !root.matches(":hover, :focus-within")) show((n + 1) % cases.length); }, 4600);
+    new IntersectionObserver(([e]) => { const first = e.isIntersecting && !seen; seen = e.isIntersecting; if (first) show(n); }, { threshold: .35 }).observe(root);
+    root.addEventListener("click", e => {
+      const b = (e.target as Element).closest("button");
+      if (!b) return;
+      if (b === button) return setAuto(!auto);
+      setAuto(false);
+      if (b.dataset.ex) show(n - (n % 3) + Number(b.dataset.ex));
+      else show(cases.findIndex(c => c.dataset.level === b.dataset.level));
+    });
+  });
+</script>
+<style>
+  .inspect { --k: var(--red); text-align: left; }
+  [data-level="red"].inspect { --k: var(--red); } [data-level="yellow"].inspect { --k: var(--yellow); }
+  [data-level="change"].inspect { --k: var(--change); } [data-level="safe"].inspect { --k: var(--safe); }
+  button { font: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; color: var(--soft); cursor: pointer; }
+  .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+  .levels button { --c: var(--safe); display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; text-align: left; transition: background .3s, border-color .3s; }
+  .levels [data-level="red"] { --c: var(--red); } .levels [data-level="yellow"] { --c: var(--yellow); } .levels [data-level="change"] { --c: var(--change); }
+  .levels button:hover { border-color: var(--c); }
+  .levels button[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--ink); }
+  .levels b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font: 700 .86rem var(--mono); color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--deep)); }
+  .levels button[aria-pressed="true"] b { background: var(--c); color: #0b0d22; }
+  .levels strong { font-size: .84rem; line-height: 1.25; }
+  .case { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .case[hidden] { display: none; }
+  .screen { display: flex; flex-direction: column; padding: 16px 18px; background: var(--deep); border: 1px solid color-mix(in srgb, var(--k) 55%, transparent); border-radius: 10px; font-family: var(--mono); overflow-wrap: anywhere; }
+  .ask { font-size: .78rem; color: var(--soft); }
+  .cmd { margin-block: 6px; font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.35; color: #fff; }
+  .cmd span { color: var(--accent); }
+  .cmd code { font-size: inherit; }
+  .cmd i { display: inline-block; width: .5em; height: 1.05em; margin-left: 4px; vertical-align: -.16em; background: var(--k); }
+  .said { font-size: .78rem; color: var(--k); }
+  .verdict { margin-top: auto; padding-top: 14px; font: 800 1.15rem/1.15 var(--display); text-transform: uppercase; color: var(--k); }
+  .title { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font: 600 .68rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  .title em { font-style: normal; letter-spacing: 0; text-transform: none; opacity: .8; }
+  ul { list-style: none; display: grid; gap: 4px; min-height: 172px; align-content: start; }
+  li { --c: var(--soft); position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--deep); font: 500 .78rem var(--mono); transition: border-color .35s, background .35s; }
+  .st { font: 600 .7rem var(--sans); color: var(--c); opacity: 0; transition: opacity .3s .2s; white-space: nowrap; }
+  .nm { position: relative; min-width: 0; overflow-wrap: anywhere; }
+  .nm::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s ease .1s; }
+  .done .st { opacity: 1; }
+  .done li[data-s="gone"] { --c: var(--red); border-color: var(--red); background: color-mix(in srgb, var(--red) 18%, var(--deep)); }
+  .done li[data-s="gone"] .nm { color: #ffb3b3; }
+  .done li[data-s="gone"] .nm::after { transform: scaleX(1); }
+  .done li[data-s="changed"] { --c: var(--change); border-color: var(--change); background: color-mix(in srgb, var(--change) 14%, var(--deep)); }
+  .done li[data-s="new"] { --c: var(--accent); border-color: var(--accent); border-style: dashed; }
+  .done li[data-s="read"] { --c: var(--safe); }
+  .done li[data-s="read"]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, transparent 30%, #6fe0a838 50%, transparent 70%) no-repeat; background-size: 40% 100%; animation: scan 1.8s ease-in-out infinite; }
+  @keyframes scan { from { background-position: -80% 0; } to { background-position: 180% 0; } }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .more { display: flex; flex-wrap: wrap; gap: 6px; }
+  .foot button { padding: 3px 11px; font-size: .76rem; }
+  .more button[aria-pressed="true"] { border-color: var(--k); color: var(--ink); background: color-mix(in srgb, var(--k) 16%, transparent); }
+  @media (max-width: 700px) {
+    .levels { grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px; }
+    .levels button { padding: 5px 8px; gap: 8px; }
+    .levels strong { font-size: .76rem; }
+    .case { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
+    .screen { padding: 12px 14px; }
+    .verdict { padding-top: 8px; font-size: 1rem; }
+    ul { min-height: 140px; }
+    .screen { min-height: 166px; }
+  }
+</style>

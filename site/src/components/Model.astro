@@ -1,0 +1,51 @@
+---
+// shellm 0.6.0 beta 1 in one card. Figures: docs/RELEASE_0.6.0b1.md (scores) and data/final/train_v29.jsonl (rows).
+import Win from "./Win.astro";
+import Install from "./Install.astro";
+import { CMD } from "../lib/site.js";
+const facts = [[0.5, 1, "B", "parameters"], [531, 0, " MB", "one file"], [265724, 0, "", "training rows"], [0.5, 1, " s", "to answer on a CPU"]];
+const charts = [
+  ["By difficulty", [["Simple", 95.1], ["Medium", 80.7], ["Hard", 49.5]]],
+  ["By kind of job", [["System", 90.7], ["Files", 86.3], ["Badly typed", 84.7], ["Network", 82.8], ["Media", 81.2], ["Installing software", 77.8], ["Developer tools", 76.1]]],
+];
+---
+<Win title="shellm 0.6.0 beta 1" class="rise flush">
+  <dl>{facts.map(([v, places, unit, label]) => <div><dt>{label}</dt><dd><span data-count={v} data-places={places}>{v.toLocaleString("en-US")}</span>{unit}</dd></div>)}</dl>
+  <div class="charts">
+    {charts.map(([title, rows]) => <div>
+      <h3>{title}</h3>
+      <ul class="bars">{rows.map(([name, v]) => <li><span>{name}</span><i style={`--w:${v}%`}></i><b><span data-count={v} data-places="1">{v}</span>%</b></li>)}</ul>
+    </div>)}
+  </div>
+  <p class="scored">676 everyday requests judged by AI, a set that also helped choose the model. On a locked exam of 1,910 hard questions: <b>59.5%</b>. Hard ones are wrong about half the time.</p>
+  <div class="get">
+    <p>Beta 1 is opt-in:</p>
+    <Install cmd={CMD.replace("install.sh", "install-beta.sh")} />
+    <p class="links"><a href="https://huggingface.co/Manas200/shellm/tree/beta">Model</a><a href="https://huggingface.co/datasets/Manas200/shellm-data">Training data</a><a href="/how-it-was-built/">How it was built</a></p>
+  </div>
+</Win>
+<style>
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+  dl > div { display: flex; flex-direction: column-reverse; align-items: center; padding: 14px 8px; background: var(--surface); text-align: center; }
+  dd { font: 900 clamp(1.7rem, 3.4vw, 2.7rem)/1 var(--display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  dt { margin-top: 2px; font-size: .78rem; color: var(--soft); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 18px 24px; text-align: left; }
+  h3 { margin-bottom: 10px; font: 600 .72rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+  ul { list-style: none; display: grid; gap: 7px; }
+  li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; font-size: .82rem; }
+  li b { text-align: right; font-variant-numeric: tabular-nums; }
+  /* one measure per chart, so one hue; the track shows the whole */
+  .bars i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--w), var(--raised) var(--w)); }
+  .scored { padding: 10px 24px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--soft); text-align: center; }
+  .scored b { color: var(--accent); }
+  .get { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--deep); font-size: .86rem; }
+  .get > :global(.install) { flex: 1 1 440px; max-width: 640px; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; width: 100%; }
+  .links a { padding-block: 4px; color: var(--ink); }
+  @media (max-width: 700px) {
+    dl { grid-template-columns: 1fr 1fr; }
+    .charts { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    .get > :global(.install) { flex-basis: 100%; }
+    .scored { padding-inline: 14px; }
+  }
+</style>

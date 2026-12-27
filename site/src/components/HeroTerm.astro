@@ -1,0 +1,45 @@
+---
+// The hero terminal: a request is typed, the recorded command arrives with its mark. Loops until paused.
+import Win from "./Win.astro";
+import { answer } from "../lib/site.js";
+const says = ["what is using port 8080", "delete everything in build", "undo my last commit but keep the changes", "find files bigger than 100MB"].map(q => answer(q));
+const SAY = { safe: "Only looks. Press Enter if it is what you meant.", change: "~ changes something", yellow: "! know this first", red: "!! can destroy data. Read it before you press Enter." };
+---
+<Win title="shellm">
+  <div class="hterm" data-says={JSON.stringify(says.map(a => ({ q: a.q, c: a.c, risk: a.risk, note: SAY[a.risk] })))}>
+    <p><b>$</b> <span class="words">shellm {says[0].q}</span></p>
+    <p class="out"><b>$</b> <span class="cmd">{says[0].c}</span><i aria-hidden="true"></i></p>
+    <p class="note" data-risk={says[0].risk}>{SAY[says[0].risk]}</p>
+    <button type="button">Pause</button>
+  </div>
+</Win>
+<style>
+  .hterm { font: 400 clamp(.9rem, 1.5vw, 1.12rem)/1.7 var(--mono); overflow-wrap: anywhere; min-height: 9.6em; display: flex; flex-direction: column; }
+  b { color: var(--accent); }
+  .out { margin-top: 10px; font-weight: 600; color: #fff; font-size: 1.25em; }
+  i { display: inline-block; width: .55em; height: 1.1em; margin-left: 3px; vertical-align: -.18em; background: var(--accent); }
+  .note { margin-top: 12px; margin-bottom: 8px; font-size: .82em; color: var(--safe); }
+  .note[data-risk="change"] { color: var(--change); } .note[data-risk="yellow"] { color: var(--yellow); } .note[data-risk="red"] { color: var(--red); }
+  button { align-self: flex-end; margin-top: auto; padding: 2px 12px; background: none; border: 1px solid var(--line); border-radius: 6px; font: 400 .76rem var(--sans); color: var(--soft); }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>(".hterm")!;
+  const says: { q: string; c: string; risk: string; note: string }[] = JSON.parse(root.dataset.says!);
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const button = root.querySelector("button")!;
+  let paused = false;
+  const wait = async (ms: number) => { await new Promise(r => setTimeout(r, ms)); while (paused) await new Promise(r => setTimeout(r, 150)); };
+  async function loop() {
+    for (let i = 0; ; i = (i + 1) % says.length) {
+      const a = says[i], words = `shellm ${a.q}`;
+      $(".cmd").textContent = ""; $(".note").textContent = " ";
+      for (let k = 7; k <= words.length; k++) { $(".words").textContent = words.slice(0, k); await wait(48); }
+      await wait(450);
+      for (let k = 1; k <= a.c.length; k++) { $(".cmd").textContent = a.c.slice(0, k); await wait(30); }
+      $(".note").dataset.risk = a.risk; $(".note").textContent = a.note;
+      await wait(3600);
+    }
+  }
+  button.onclick = () => { paused = !paused; button.textContent = paused ? "Play" : "Pause"; };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) button.hidden = true; else loop();
+</script>
