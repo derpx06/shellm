@@ -1,0 +1,36 @@
+<!-- The link preview picture, 1200x630. Render: open in a browser at that size and screenshot to public/og.png. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: D; src: url(../node_modules/@fontsource-variable/big-shoulders/files/big-shoulders-latin-wght-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: S; src: url(../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2); font-weight: 100 900; }
+  @font-face { font-family: M; src: url(../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2); font-weight: 100 900; }
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; isolation: isolate; background: #2230d6; color: #f6f4f1; font-family: S; }
+  .stars, .ridge { position: absolute; left: -20px; width: 1240px; object-fit: cover; object-position: 50% 100%; }
+  .stars { top: 0; height: 440px; mix-blend-mode: screen; opacity: .6; mask-image: linear-gradient(#000 40%, transparent); }
+  .ridge { bottom: -14px; height: 330px; mix-blend-mode: multiply; filter: brightness(1.7); }
+  .fade { position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(transparent, #07081c); }
+  .top { position: absolute; left: 64px; right: 64px; top: 40px; display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; }
+  .top img { width: 46px; height: 46px; border-radius: 11px; }
+  .beta { font-size: 19px; font-weight: 600; padding: 4px 14px; border-radius: 99px; border: 1px solid #ffffff66; }
+  .url { margin-left: auto; font: 600 24px M; }
+  h1 { position: absolute; left: 60px; top: 108px; font: 900 158px/.88 D; text-transform: uppercase; }
+  h1 span { display: block; color: #d8ff5e; }
+  .win { position: absolute; left: 64px; bottom: 44px; width: 660px; border-radius: 18px; background: #0e1030; border: 1px solid #ffffff38; box-shadow: 0 34px 60px -20px #000; font-family: M; padding: 24px 30px; }
+  .win p { font-size: 25px; color: #e4e6ff; }
+  .win p + p { margin-top: 14px; font-size: 40px; font-weight: 700; color: #fff; }
+  .win b { color: #d8ff5e; }
+  .win i { display: inline-block; width: 19px; height: 40px; margin-left: 8px; vertical-align: -6px; background: #d8ff5e; }
+  .shell { position: absolute; right: 28px; top: 190px; width: 450px; filter: drop-shadow(0 36px 40px #05061acc); }
+  .say { position: absolute; right: 64px; bottom: 44px; font-size: 28px; font-weight: 600; text-align: right; line-height: 1.35; text-shadow: 0 2px 14px #000; }
+</style>
+<img class="stars" src="../public/hero/sky.webp">
+<img class="ridge" src="../public/hero/back.webp">
+<img class="ridge" src="../public/hero/middle.webp">
+<img class="ridge" src="../public/hero/front.webp">
+<div class="fade"></div>
+<div class="top"><img src="../public/favicon.svg">shellm<span class="beta">beta</span><span class="url">shellm.derpx06.com</span></div>
+<h1>Talk to your<span>terminal</span></h1>
+<img class="shell" src="../public/art/conch.webp">
+<div class="win"><p><b>$</b> shellm what is using port 8080</p><p><b>$</b> lsof -i :8080<i></i></p></div>
+<div class="say">Plain English in.<br>Linux command out.</div>
