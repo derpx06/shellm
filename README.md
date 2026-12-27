@@ -1,5 +1,5 @@
 # shellm
-<img width="1649" height="689" alt="image" src="https://github.com/user-attachments/assets/8921682b-ac44-4773-954d-a8f25b3b2f53" />
+<img width="960" height="540" alt="shellm-demo" src="https://github.com/user-attachments/assets/d757ee66-9ac5-476e-94e2-e79b59f109dd" />
 
 [Website and docs](https://shellm.derpx06.com) · [How it was built](https://shellm.derpx06.com/how-it-was-built/) · [Model](https://huggingface.co/Manas200/shellm) · [Training data](https://huggingface.co/datasets/Manas200/shellm-data) · [Report a wrong answer](https://github.com/derpx06/shellm/issues) · [License](LICENSE)
 
