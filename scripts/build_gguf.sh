@@ -1,7 +1,7 @@
 #!/bin/bash
 # Official model -> outputs/gguf/shellm-{f16,q8,q4}.gguf (what shellm runs).  bash scripts/build_gguf.sh [MODEL_DIR]
 set -euo pipefail
-R="$(cd "$(dirname "$0")/.." && pwd)"; L="${LLAMA_CPP:-$HOME/.unsloth/llama.cpp}"; M="${1:-$R/outputs/models/official}"; O="$R/outputs/gguf"
+R="$(cd "$(dirname "$0")/.." && pwd)"; L="${LLAMA_CPP:-$HOME/.unsloth/llama.cpp}"; M="${1:-$R/outputs/models/official}"; O="${OUT:-$R/outputs/gguf}"
 stub="$(mktemp -d)"; trap 'rm -rf "$stub"' EXIT
 # the Qwen2 converter imports sentencepiece before noticing there is no tokenizer.model; an empty stand-in is enough
 printf 'class SentencePieceProcessor: pass\n' > "$stub/sentencepiece.py"

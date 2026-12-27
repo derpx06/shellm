@@ -16,6 +16,7 @@ CUES = [  # (request regex, command regex that satisfies it)
     (r"\bno cache\b|\bwithout (the )?cache\b|\bdon'?t (keep|leave) (the )?cache\b|\bcache behind\b", r"--no-cache|--no-cache-dir|clean|-c\b"),
     (r"\bquiet(ly)?\b|\bsilent(ly)?\b|\bno output\b|\bsuppress", r"(?<!\w)-\w*[qs]\w*\b|--quiet|--silent|>\s*/dev/null|-qq"),
     (r"\bpreserv(e|ing)\b|\bkeep (the )?(permissions|timestamps|ownership|attributes)\b", r"(?<!\w)-\w*[pa]\w*\b|--preserve|--archive"),
+    (r"\b(with|by) (a |the |that )?labels?\b|\blabell?ed\b", r"label"),
     (r"\bfollow(ing)?\b.*\b(log|file|output)\b|\bkeep (watching|reading)\b|\blive\b", r"(?<!\w)-\w*[fF]\w*\b|--follow|\bwatch\b|\bjournalctl\b.*-f"),
 ]
 
@@ -33,9 +34,15 @@ OPPOSITES = [
     (r"\b(install|add)\b", r"\b(remove|delete|uninstall|replace)\b", r"\b(apt|apt-get|dnf|yum|zypper)\s+(\S+\s+)*?(remove|purge)\b|\bpacman\s+-R|\bapk\s+del\b|\b(userdel|groupdel)\b", "add, but this command removes"),
     (r"\bdisabl\w*|\bturn(ed)? off\b|\bdon'?t start\b", r"\benabl\w*", r"\b(systemctl|ufw|rc-update)\b[^|;&]*\b(enable|add)\b", "disable, but this command enables"),
     (r"\benabl\w*", r"\bdisabl\w*|\boff\b", r"\b(systemctl|ufw)\b[^|;&]*\b(disable|mask)\b|\brc-update\s+del\b", "enable, but this command disables"),
-    (r"\bstop\b", r"\b(start|restart|reload)\b", r"\b(systemctl|rc-service|service)\b[^|;&]*\b(start|restart)\b", "stop, but this command starts"),
-    (r"\b(re)?start\b", r"\bstop\b", r"\b(systemctl|rc-service|service)\b[^|;&]*\bstop\b", "start, but this command stops"),
+    (r"\bstop\b", r"\b(start|restart|reload)\b", r"\b(systemctl|rc-service|service|docker|podman|compose)\b[^|;&]*\b(start|restart|up)\b", "stop, but this command starts"),
+    (r"\b(re)?start\b", r"\bstop\b", r"\b(systemctl|rc-service|service|docker|podman|compose)\b[^|;&]*\b(stop|kill|down)\b", "start, but this command stops"),
+    (r"\b(make|create|new|start|branch off|check ?out)\b.*\bbranch\b|\bbranch off\b|\bnew branch\b", r"\b(delete|remove|drop|get rid of|clean)\b", r"\bgit\s+branch\s+(-\w*[dD]\b|--delete\b)", "make a branch, but this command deletes one"),
+    (r"\b(shut ?down|power ?off|turn (it |the \w+ )?off|switch off)\b", r"\b(restart|reboot|cancel)\b", r"\breboot\b|\bshutdown\s+(\S+\s+)*?-r\b|systemctl\s+reboot", "turn off, but this command restarts"),
+    (r"\b(restart|reboot)\b", r"\b(shut ?down|power ?off|turn off|halt)\b", r"\b(poweroff|halt)\b|\bshutdown\s+(?!(\S+\s+)*?-r\b)|--halt\b", "restart, but this command turns the machine off"),
+    (r"\b(extract|unpack|unzip|untar|decompress|uncompress|open up)\b", r"\b(create|make|compress|pack|archive|zip up|back ?up)\b", r"\btar\s+-?\w*c\w*\b|(?<![\w./-])zip\s+|\b7z\s+a\b", "extract, but this command creates an archive"),
+    (r"\b(compress|archive|pack|zip up|make an? (archive|tarball|zip)|back ?up)\b", r"\b(extract|unpack|unzip|untar|decompress|restore)\b", r"\btar\s+-?\w*x\w*\b|\bunzip\b|\b7z\s+x\b|\bgunzip\b", "compress, but this command extracts"),
     (r"\bunmount\b|\beject\b", r"\bremount\b", r"(?<![\w-])mount\s+/", "unmount, but this command mounts"),
+    (r"\b(untagged|dangling|no tags?|without (a )?tags?)\b", r"\ball\b", r"\bimage\s+prune\b[^|;&]*\s(-\w*a\w*|--all)\b", "only untagged images, but this command removes every unused image"),
     (r"\bcommit\b", r"\b(amend|fix|add to|last|previous|again|change|edit|reword)\b", r"\bgit\s+commit\b[^|;&]*--amend\b", "commit, but this command rewrites your last commit"),
 ]
 

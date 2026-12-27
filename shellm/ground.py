@@ -5,7 +5,7 @@
   a network device this machine does not have                -> use the active one
   a made-up name (not in your words, not on this machine)    -> take it out and leave the cursor in the gap
 Only reads the filesystem; nothing is run. Names being created (mkdir x, cp a NEW, > out) are left alone."""
-import os, re
+import os, re, shlex, shutil
 
 GAP = "\x1f"
 SLOT = re.compile(r"<(file|dir|name|package|service|host|word|user|url|container|pid|dest|port|message|pattern|old|new|command|zone|group|database)>")
@@ -127,3 +127,43 @@ def ground(command, request):
     elif re.fullmatch(r"\s*(sudo\s+)?(rm|cat|head|tail|nano|mv|cp)(\s+-[\w-]*)*\s*(--)?\s*", command):
         command = command.rstrip() + " " + GAP; notes.append("which file? type its name at the cursor")
     return command, notes, others
+
+
+# What the words name on THIS machine. The model cannot know your programs or folders; the disk can.
+_FILLER = {"take", "me", "jump", "head", "visit", "browse", "the", "a", "to", "into", "in", "folder", "directory", "dir", "please", "go", "cd", "change", "switch", "enter", "navigate", "move", "me", "current", "set", "working"}
+_LAUNCH = {"start", "run", "launch", "open", "use", "begin", "fire", "boot", "execute", "load"}
+_RESUME = {"resume", "continue", "reopen", "restore"}
+_NOISE = {"please", "up", "the", "my", "a", "cli", "code", "app", "session", "chat", "conversation", "can", "you", "i", "want", "to", "need", "now", "me", "let", "lets", "let's", "for"}
+_AGENTS = {"claude": ("claude --continue", "claude --resume"), "codex": ("codex resume --last", "codex resume"), "gemini": None}  # (most recent, pick one); None: start only
+_HERE = {"here", "in", "this", "folder", "directory", "dir", "current", "project", "repo"}  # "start codex in this folder" -> start codex
+
+
+def _flat(text): return "".join(c for c in text.lower() if c.isalnum())
+
+
+def local_hint(request):
+    """A command made only from things that exist here, or None. 'go to open source' -> cd open-source (a folder here); 'start claude' -> claude (a program here)."""
+    words = request.lower().replace("'", " ").split()
+    if not words: return None
+    low = request.lower(); first = words[0]
+    if first in ("go", "cd", "change", "switch", "enter", "navigate", "move", "open", "take", "jump", "head", "visit", "browse") or " folder" in low or " directory" in low:
+        w = words[1:] if first == "open" else words  # "open" only as the very first word: it can also be part of a name
+        while w and w[0] in _FILLER: w = w[1:]    # the verb phrase in front: "change directory to ..."
+        while w and w[-1] in _FILLER: w = w[:-1]  # and "... folder", "... please"
+        targets = {_flat("".join(w))}
+        if w and w[0] in ("my", "the", "our"): targets.add(_flat("".join(w[1:])))  # "my project" can be a folder called my_project or project
+        targets.discard("")
+        for root in (".", os.path.expanduser("~")) if targets else ():
+            try: hits = [d for d in os.listdir(root) if not d.startswith(".") and os.path.isdir(os.path.join(root, d)) and _flat(d) in targets]
+            except OSError: continue
+            if len(hits) == 1: return "cd " + (shlex.quote(hits[0]) if root == "." else "~/" + shlex.quote(hits[0]))
+    w = [x for x in words if x not in _NOISE]  # "please start up my claude code" -> start claude
+    prog = next((x for x in w if x in _AGENTS and shutil.which(x)), None)
+    if prog and (set(w) & _RESUME or w[0] in _LAUNCH):
+        if set(w) & _RESUME or set(w) & {"last", "previous", "recent"}:
+            if _AGENTS[prog] is None: return None
+            pick = bool(set(w) & {"pick", "choose", "select", "list", "which", "show", "old", "older", "past", "history"})
+            return _AGENTS[prog][pick]
+        if len([x for x in w if x not in _HERE]) == 2: return prog
+    if first in _LAUNCH and len(words) == 2 and words[1].isalnum() and len(words[1]) > 2 and shutil.which(words[1]): return words[1]
+    return None

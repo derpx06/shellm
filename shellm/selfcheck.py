@@ -32,6 +32,8 @@ assert [f for _, f, _ in explain("find . -type f")] == ["-type"]
 assert not check_candidate("ls -la | grep 'x", local=False)[0] and check_candidate("ls -la", local=False)[0]
 assert choose(["ls -l", "ls -l", "```\nls -l\n```", "ls -la"], local=False)["command"] == "ls -l"
 assert missed("list files recursively", "ls") and not missed("list files recursively", "ls -R")
+assert opposite("delete docker images with no tags", "docker image prune -a") and not opposite("remove all unused docker images", "docker image prune -a")
+assert missed("prune volumes with a label", "docker volume prune -f") and not missed("prune volumes with the label tmp", "docker volume prune --filter label=tmp")
 
 # memory modes; the small copy is used only when RAM is short and only while it matches the full file
 assert [engine.mode(m) for m in (8000, 1500, 900, 400, 100)] == ["full", "full", "lean", "tiny", "none"]
@@ -149,11 +151,17 @@ if real: assert g.ground("ip addr show eth9", "my ip")[0] == f"ip addr show {rea
 os.chdir("/"); shutil.rmtree(home)
 # the reverse of what was asked is called out; ordinary answers are not
 for req, cmd in [("can u close port 3306 again", "ufw allow 3306"), ("remove nginx", "apt install nginx"), ("disable ssh at boot", "systemctl enable sshd"),
-                 ("stop the web server", "systemctl restart nginx"), ("commit with message wip", "git commit --amend -m 'wip'"), ("unmount the usb", "mount /dev/sdb1 /mnt")]:
+                 ("stop the web server", "systemctl restart nginx"), ("commit with message wip", "git commit --amend -m 'wip'"), ("unmount the usb", "mount /dev/sdb1 /mnt"),
+                 ("branch off as dev", "git branch -d dev"), ("turn off the computer", "reboot --halt"), ("restart the server", "shutdown -h now"),
+                 ("extract data.tgz", "tar -czf data.tgz data"), ("unzip photos.zip", "zip -r photos.zip photos"), ("compress the logs folder", "tar -xzf logs.tgz"),
+                 ("start the nginx container", "docker stop nginx")]:
     assert opposite(req, cmd), (req, cmd)
 for req, cmd in [("open port 80", "ufw allow 80"), ("close port 3306", "ufw delete allow 3306/tcp"), ("remove nginx", "apt remove nginx"), ("install htop", "pacman -S htop"),
                  ("stop nginx and start apache", "systemctl stop nginx && systemctl start apache2"), ("fix my last commit message", "git commit --amend -m x"),
-                 ("add bob to the docker group", "usermod -aG docker bob"), ("remove the container", "docker rm x")]:
+                 ("add bob to the docker group", "usermod -aG docker bob"), ("remove the container", "docker rm x"),
+                 ("make a new branch called dev", "git branch dev"), ("delete the branch dev", "git branch -d dev"), ("shut down at 10pm", "shutdown -h 22:00"),
+                 ("restart the server", "shutdown -r now"), ("extract data.tgz", "tar -xzf data.tgz"), ("unzip the file into /tmp/out", "unzip f.zip -d /tmp/out"),
+                 ("zip up the photos folder", "zip -r photos.zip photos"), ("stop compose stack", "docker compose down"), ("start the stack", "docker compose up -d")]:
     assert not opposite(req, cmd), (req, cmd, opposite(req, cmd))
 # the tool this computer has: adduser is Debian/Alpine, Arch and Fedora have useradd
 from .core import to_local
@@ -164,5 +172,18 @@ for before, after in [("adduser exma", "useradd -m exma"), ("adduser <user>", "u
 for same in ("useradd -r svc", "ifconfig eth0 down", "adduser bob && echo hi", "ls -la", "echo 'adduser x'"):
     assert to_local(same, arch) == same, same
 assert to_local("adduser exma", lambda p: True) == "adduser exma"  # where adduser exists, keep it
+# the words name something that exists here: a folder or a program beats the model's guess
+from .ground import local_hint
+fx = tempfile.mkdtemp(); os.makedirs(os.path.join(fx, "open-source")); os.makedirs(os.path.join(fx, "my_project")); os.makedirs(os.path.join(fx, "Downloads")); os.chdir(fx)
+for words, want in [("go to open source", "cd open-source"), ("change directory to my project", "cd my_project"), ("take me to downloads", "cd Downloads"), ("go to the open-source folder", "cd open-source"),
+                    ("open the open source folder", "cd open-source"), ("go to nowhere", None), ("go to", None), ("", None), ("start bash", "bash"), ("open nonexistent_prog_zz", None), ("show my ip", None)]:
+    assert local_hint(words) == want, (words, local_hint(words), want)
+os.chdir("/"); shutil.rmtree(fx)
+# a language package manager is not the distro's: pip and npm requests stay posix; the same command spelled two ways is one vote
+from .core import LANG_PKG, prompt_tag, choose, _same
+for req in ("pip install numpy", "install requests with pip", "npm install react", "create a python venv"): assert prompt_tag(req, "arch") == "posix", req
+assert prompt_tag("install git", "arch") == "arch"
+assert _same("pkill -x 'firefox'") == _same('pkill -x firefox') and _same("tail -n 20 -- log.txt") == _same("tail -n20 log.txt")
+assert choose(["kill -9 5678", "kill -9 5678", "kill -9 5678 "]).get("confidence", 0) >= 0.99
 shutil.rmtree(tmp)
 print("selfcheck ok")

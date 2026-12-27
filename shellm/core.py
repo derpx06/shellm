@@ -27,8 +27,19 @@ def one_slip(a, b):
     return a[i + 1:] == b[i + 1:] or a[i:] == b[i + 1:] or a[i + 1:] == b[i:] or (a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:])
 
 
+LANG_PKG = re.compile(r"\b(pip3?|npm|npx|yarn|pnpm|gem|cargo|composer|conda|venv|virtualenv|python3?|node|nodejs|ruby|rust|golang|go get)\b", re.I)  # these installs are not the distro's package manager
+
+
+NAMED = [(re.compile(p, re.I), t) for p, t in (
+    (r"\b(ubuntu|debian|mint|raspbian|kali|pop!?_?os|apt(-get)?)\b", "debian"), (r"\b(fedora|rhel|red ?hat|centos|rocky|alma(linux)?|dnf|yum)\b", "rhel"),
+    (r"\b(arch( ?linux)?|manjaro|endeavou?r(os)?|pacman)\b", "arch"), (r"\balpine\b|\bapk\b", "alpine"), (r"\b(open ?suse|suse|tumbleweed|zypper)\b", "suse"))]
+
+
 def prompt_tag(request, distro):
-    """The distro for requests about installing, packages, services or the firewall (typos allowed), else posix."""
+    """The distro the request names ('on fedora'), else the host distro for requests about installing, packages, services or the firewall (typos allowed), else posix."""
+    if LANG_PKG.search(request): return "posix"
+    for rx, t in NAMED:
+        if rx.search(request): return t
     if DISTRO_WORDS.search(request): return distro
     words = re.findall(r"[a-z]{5,}", request.lower())  # short words give too many false matches
     return distro if any(one_slip(w, k) for w in words for k in TYPO_WORDS) else "posix"
@@ -171,6 +182,11 @@ def check_candidate(cmd, local=True):
     return (not why), why
 
 
+def _same(c):
+    c = re.sub(r"['\"]", "", c); c = re.sub(r" -- ", " ", c); c = re.sub(r"(\S)/(\s|$)", r"\1\2", c); c = re.sub(r"-n ?(\d+)", r"-n\1", c)
+    return re.sub(r"\s+", " ", c).strip()
+
+
 def choose(candidates, local=True):
     """candidates: list of raw model outputs. Returns dict(command, confidence, valid, warnings, tally)."""
     cleaned = [normalise(parse_output(c)) for c in candidates]
@@ -178,6 +194,10 @@ def choose(candidates, local=True):
     good = [c for c, ok, _ in verdicts if ok]
     pool = good if good else [c for c in cleaned if c]
     tally = Counter(pool)
+    if tally:  # the same command spelled differently (quotes, "--", a trailing slash, -n 10 / -n10) is one vote
+        groups = {}
+        for c, n in tally.items(): groups.setdefault(_same(c), []).append((n, c))
+        tally = Counter({max(g)[1]: sum(n for n, _ in g) for g in groups.values()})
     if not tally: return {"command": "", "confidence": 0.0, "valid": False, "warnings": ["no candidate"], "tally": {}}
     best, n = tally.most_common(1)[0]
     reasons = [] if good else sorted({w for c, ok, ws in verdicts if c == best for w in ws})

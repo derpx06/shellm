@@ -13,11 +13,11 @@
   --update-check on|off   the once-a-day ask for a newer version (only a plain request to shellm.derpx06.com)
 
 Before the command: !! can destroy data, ! know this first, ~ changes something, no mark: only looks."""
-import os, shutil, sys, threading, time
+import os, re, shutil, sys, threading, time
 from . import __version__, engine, serve, shells, update
-from .core import BUILTINS, choose, detect_distro, help_text, programs, prompt_tag, system_command, to_local, normalise, parse_output
+from .core import LANG_PKG, BUILTINS, choose, detect_distro, help_text, programs, prompt_tag, system_command, to_local, normalise, parse_output
 from .explain import explain
-from .ground import SLOT, GAP, ground, last as slot_info
+from .ground import SLOT, GAP, ground, last as slot_info, local_hint
 from .safety import level
 from .rerank import missed, opposite
 
@@ -25,12 +25,16 @@ COLOR = sys.stderr.isatty() and "NO_COLOR" not in os.environ
 RED, YELLOW, DIM, OFF = ("\033[31m", "\033[33m", "\033[2m", "\033[0m") if COLOR else ("",) * 4
 
 
+
 def answer(request, full=False):
     """full: more samples and no early stop, for the list of other answers."""
     distro = detect_distro(); tag = prompt_tag(request, distro)
     ask = lambda t: choose([to_local(normalise(parse_output(c))) for c in serve.candidates(request, t, 6 if full else 4, None if full else 3)])
     r = ask(tag)
-    if tag == "posix" and distro != "posix" and system_command(r["command"]): r = ask(distro)  # the words did not say it, the answer did
+    hint = local_hint(request)  # the words name a folder or program that exists here: that beats a guess
+    if hint and (hint.startswith(("cd ", "claude", "codex")) or r["confidence"] < 0.75):  # an installed coding assistant that the words name, with start/resume/continue
+        return {**r, "command": hint, "confidence": 1.0, "warnings": []}
+    if tag == "posix" and distro != "posix" and system_command(r["command"]) and not LANG_PKG.search(request): r = ask(distro)  # the words did not say it, the answer did
     if distro == "posix" and system_command(r["command"]): r["warnings"].append("unknown-distro")
     return r
 
