@@ -46,12 +46,12 @@ Each request stands alone: no history is kept and nothing is written to disk.
 Words containing `' & | >` need quotes (`shellm "what's using port 80"`), or run bare `shellm` and type them there.
 In bash and fish also quote `*`.
 
-### Next to bigger models
+### Next to general-purpose models
 
 | Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
 |---|---|---|---|---|---|---|---|---|
 | Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
-| Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |
+| Our everyday test (676) | **84%** | 81% | 69% | 70% | 58% | 49% | 37% | 28% |
 
 ## Install
 

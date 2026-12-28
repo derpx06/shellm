@@ -40,15 +40,15 @@ export const LINKS = [["Docs", "/docs/"], ["How it was built", "/how-it-was-buil
 export const CREDITS = "MIT code. Built on Qwen2.5-Coder (Apache 2.0) with data including tldr-pages (CC BY 4.0), NL2Bash and NL2SH-ALFA (MIT).";
 
 // Requests passed, in percent; null = not run. alfa: the public test InterCode-ALFA (300). own: our everyday test (676).
-// Others are general models not trained for shell, each at its best setting, as published by the test's authors (arXiv 2502.06858, table 5).
+// Others are general models not trained for shell. alfa: as published by that test's authors (arXiv 2502.06858, table 5). own: run and judged by us.
 export const TESTS = [["alfa", "Public test", "InterCode-ALFA, 300"], ["own", "Our test", "everyday, 676"]];
 export const BOARD = [
   { name: "shellm-small", size: "0.5B", ours: true, alfa: 62, own: 84 },
-  { name: "Qwen Coder", size: "7B", alfa: 62 },
-  { name: "Qwen Coder", size: "3B", alfa: 58 },
-  { name: "Llama 3.1", size: "8B", alfa: 56 },
-  { name: "Qwen Coder", size: "1.5B", alfa: 50 },
-  { name: "Llama 3.2", size: "3B", alfa: 49 },
+  { name: "Qwen Coder", size: "7B", alfa: 62, own: 81 },
+  { name: "Qwen Coder", size: "3B", alfa: 58, own: 69 },
+  { name: "Llama 3.1", size: "8B", alfa: 56, own: 70 },
+  { name: "Qwen Coder", size: "1.5B", alfa: 50, own: 58 },
+  { name: "Llama 3.2", size: "3B", alfa: 49, own: 49 },
   { name: "Qwen Coder", size: "0.5B", alfa: 36, own: 37 },
-  { name: "Llama 3.2", size: "1B", alfa: 34 },
+  { name: "Llama 3.2", size: "1B", alfa: 34, own: 28 },
 ];

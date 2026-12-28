@@ -1,6 +1,6 @@
 # shellm-small: plain English in, one Linux command out
 
-**A 531 MB model that beats Llama 3.1 8B, sixteen times its size, on a public shell test.** It runs on your own laptop CPU: no GPU, no cloud, no API key, and your words never leave your machine.
+**A 531 MB model that beats Llama 3.1 8B, sixteen times its size, on a public shell test and on our own.** It runs on your own laptop CPU: no GPU, no cloud, no API key, and your words never leave your machine.
 
 *Version 0.6* · **For now for Linux only.** Windows and macOS versions are coming soon.
 
@@ -31,7 +31,7 @@ print(command("show disk usage of each folder here, biggest first"))
 The tool adds the checks that make it safer to use (known program, real flags, risk marks, nothing ever run): https://github.com/derpx06/shellm
 
 ## Why you will like it
-- **Beats Llama 3.1 8B**, 16 times its size, on a public shell test, and draws level with a 7B
+- **Beats Llama 3.1 8B**, 16 times its size, on a public shell test and on our own, and draws level with a 7B
 - **94% of simple requests right** and **83% of everyday requests right** on our tests
 - **Answers in about a second** once loaded
 - **Just the command**, no chat and no explanation to copy around
@@ -39,11 +39,11 @@ The tool adds the checks that make it safer to use (known program, real flags, r
 - **Safe by design** in the [shellm tool](https://github.com/derpx06/shellm): it never runs anything, and it marks risky commands before you press Enter
 - **Fully open**: the model, the code and [the 265,724-row dataset](https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data)
 
-## Next to bigger models
+## Next to general-purpose models
 | Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
 |---|---|---|---|---|---|---|---|---|
 | Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
-| Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |
+| Our everyday test (676) | **84%** | 81% | 69% | 70% | 58% | 49% | 37% | 28% |
 
 ## Better than our last release on every test
 On our own tests, judged by language models with planted wrong answers to check the judges:
