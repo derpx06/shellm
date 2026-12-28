@@ -120,7 +120,14 @@ document.fonts.ready.then(() => gsap.matchMedia().add(
 
     // ---- depth: coloured edges slide, the shell turns, the footer's ranges move at their own speeds ----
     const across = trigger => ({ trigger, start: "top bottom", end: "bottom top", scrub: true });
-    for (const f of all(".field")) gsap.fromTo(f, { "--p": "140px" }, { "--p": "-140px", ease: "none", scrollTrigger: across(f) });
+    for (const f of all(".field")) {   // the hills slide sideways all the way, and rise while the section comes in
+      gsap.fromTo(f, { "--p": "360px" }, { "--p": "-360px", ease: "none", scrollTrigger: across(f) });
+      gsap.fromTo(f, { "--r": "60px" }, { "--r": "0px", ease: "none", scrollTrigger: { trigger: f, start: "top bottom", end: "top 45%", scrub: .5 } });
+    }
+    // each range rises in three layers: the far one travels furthest up, the near one furthest sideways
+    for (const range of all(".range")) [...range.children].forEach((layer, i) => gsap.fromTo(layer,
+      { "--y": () => `${range.offsetHeight * (.5 - i * .14)}px`, "--x": `${(i ? i * 130 : -90) * (i % 2 ? 1 : -1)}px` }, { "--y": "0px", "--x": `${(i ? i * 130 : -90) * (i % 2 ? -1 : 1)}px`, ease: "none",
+        scrollTrigger: { trigger: range, start: "top bottom", end: "center 65%", scrub: .5, invalidateOnRefresh: true } }));
     for (const el of all("[data-drift]")) {
       const reach = () => (innerHeight + el.parentElement.offsetHeight) / 2 * el.dataset.drift;
       gsap.fromTo(el, { y: reach, rotation: -16, scale: .84 }, { y: () => -reach(), rotation: 8, scale: 1.06, ease: "none", scrollTrigger: { ...across(el.parentElement), invalidateOnRefresh: true } });

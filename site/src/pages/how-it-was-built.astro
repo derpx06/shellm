@@ -1,7 +1,7 @@
 ---
 import Doc from "../layouts/Doc.astro";
 import { BOARD, TESTS } from "../lib/site.js";
-const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["glance", "The whole journey"], ["first", "The first attempt"], ["rules", "Rules that never changed"], ["data", "How the data was made"], ["training", "How it was trained"], ["early", "First fine-tunes"], ["small", "Small targeted rounds"], ["release", "Rebuild and first release"], ["rounds", "Ten more rounds"], ["dpo", "What about DPO?"], ["failed", "Everything that did not work"], ["bugs", "Silent bugs"], ["gpu", "Living on free GPUs"], ["judging", "Testing and judging"], ["end", "Where it ended"], ["others", "Next to bigger models"], ["learn", "Lessons you can reuse"], ["diy", "Fine-tune your own"], ["links", "Take it with you"]];
+const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["glance", "The whole journey"], ["first", "The first attempt"], ["rules", "Rules that never changed"], ["data", "How the data was made"], ["training", "How it was trained"], ["early", "First fine-tunes"], ["small", "Small targeted rounds"], ["release", "Rebuild and first release"], ["rounds", "Ten more rounds"], ["dpo", "What about DPO?"], ["failed", "What did not work out"], ["bugs", "Silent bugs"], ["gpu", "Living on free GPUs"], ["judging", "Testing and judging"], ["end", "Where it ended"], ["others", "Next to bigger models"], ["learn", "Lessons you can reuse"], ["diy", "Fine-tune your own"], ["links", "Take it with you"]];
 const model = "https://huggingface.co/Manas200/shellm-small";
 const data = "https://huggingface.co/datasets/Manas200/shellm-data";
 const code = "https://github.com/derpx06/shellm";
@@ -138,21 +138,78 @@ assistant: pacman -S htop</code></pre>
   </ol>
   <p>What to take from it: 593 pairs is a small set, and this does not show DPO cannot work here. It shows that for this job, fixing the training data paid off much sooner.</p>
 
-  <h2 id="failed">Everything that did not work</h2>
-  <div class="scroll"><table>
-    <tr><th>Idea</th><th>What happened</th></tr>
-    <tr><td>More rows or more passes of the same kind</td><td>Training loss fell, real answers got worse: memorising.</td></tr>
-    <tr><td>Averaging checkpoints, early on</td><td>Looked like a sure win (p = 0.001) and vanished on a cleaner test.</td></tr>
-    <tr><td>Letting several answers vote</td><td>0 to 2 questions better: nothing.</td></tr>
-    <tr><td>Re-ranking answers by words in the request</td><td>132 right before, 132 after. Kept only as a warning.</td></tr>
-    <tr><td>Putting help text in the prompt of the untrained model</td><td>From 182 right down to 61. It copied from the text.</td></tr>
-    <tr><td>Finding the right tool by matching words</td><td>Right tool only 25.5% of the time.</td></tr>
-    <tr><td>Rows to teach copying values such as numbers</td><td>Did not carry over: with a few values each, memorising was easier than copying.</td></tr>
-    <tr><td>Retrieval: three similar checked commands in the prompt</td><td>Better on hard questions (51.8%), 3.8 points worse on everyday ones.</td></tr>
-    <tr><td>A bigger base model (Qwen3.5 0.8B, one pass)</td><td>43.8% against 47.8% for the 0.5B trained on two passes. Not a like-for-like test.</td></tr>
-    <tr><td>Qwen3 0.6B</td><td>Behind at the point it was stopped. Not a fair verdict either.</td></tr>
-    <tr><td>Retraining from scratch without mixing</td><td>Forgot old skills.</td></tr>
-  </table></div>
+  <h2 id="failed">What did not work out</h2>
+  <p>Ten ideas that failed, why, and what to do instead if you fine-tune a small model. What did move the score: new and different commands, examples that are easy to confuse, requests written the way people type, and averaging the last three rounds.</p>
+  <h3>More of the same data</h3>
+  <ul>
+    <li><b>Tried:</b> Bigger and bigger files and extra passes. One file had 582,000 rows.</li>
+    <li><b>Result:</b> Training loss kept falling, but answers stopped improving after the first 1,500 steps.</li>
+    <li><b>Why it was flawed:</b> Most new rows were near-copies, about 20 ways of asking for the same command. The likely result is memorising.</li>
+    <li><b>Lesson:</b> Add new, different commands and pairs that are easy to confuse. Cap the phrasings per command; we settled on 4.</li>
+  </ul>
+  <h3>Choosing the model by validation loss</h3>
+  <ul>
+    <li><b>Tried:</b> Keeping whichever checkpoint had the lowest loss on held-back rows.</li>
+    <li><b>Result:</b> It picked a model that scored 27.1% while others scored 35 to 38%.</li>
+    <li><b>Why it was flawed:</b> Loss measures how closely the model repeats one stored command, not whether its answer works.</li>
+    <li><b>Lesson:</b> Choose by answers to frozen test questions, or simply keep the last checkpoint.</li>
+  </ul>
+  <h3>Averaging checkpoints to find a winner</h3>
+  <ul>
+    <li><b>Tried:</b> Over a dozen weightings of saved checkpoints, keeping the best.</li>
+    <li><b>Result:</b> One looked like a sure win (36 more right out of 824, p = 0.001). On a cleaner test it vanished.</li>
+    <li><b>Why it was flawed:</b> We picked the best of many tries on a test we had already used many times, so chance looked like skill.</li>
+    <li><b>Lesson:</b> Fix the candidates and the pass mark before testing. Averaging did work later, for three finished rounds, proven on a locked exam.</li>
+  </ul>
+  <h3>Voting and re-ranking</h3>
+  <ul>
+    <li><b>Tried:</b> Asking for several answers and letting them vote, or reordering them by words in the request.</li>
+    <li><b>Result:</b> Voting gained 0 to 2 questions. Re-ranking went from 132 right to 132 right.</li>
+    <li><b>Why it was flawed:</b> Probably the candidates shared the same mistakes, and matching words cannot tell which command is correct.</li>
+    <li><b>Lesson:</b> Do not expect tricks after the model to repair a wrong choice. Fix the data.</li>
+  </ul>
+  <h3>Help text in the prompt</h3>
+  <ul>
+    <li><b>Tried:</b> Pasting the program's help into the prompt of the untrained model.</li>
+    <li><b>Result:</b> Right answers fell from 182 to 61. It fixed 11 and broke 132.</li>
+    <li><b>Why it was flawed:</b> The model had never seen such a block in training, and copied from it.</li>
+    <li><b>Lesson:</b> Whatever the prompt holds when the model is used must also be in the training data.</li>
+  </ul>
+  <h3>Looking up similar commands (retrieval)</h3>
+  <ul>
+    <li><b>Tried:</b> Showing the model three similar, checked commands with each request.</li>
+    <li><b>Result:</b> Better on hard questions (51.8%), 3.8 points worse on everyday ones.</li>
+    <li><b>Why it was flawed:</b> Not pinned down. Extra examples helped unusual requests and got in the way of plain ones.</li>
+    <li><b>Lesson:</b> Measure easy and hard questions separately, or one number hides the loss.</li>
+  </ul>
+  <h3>Finding the tool by matching words</h3>
+  <ul>
+    <li><b>Tried:</b> Picking the program from the words of the request before the model answered.</li>
+    <li><b>Result:</b> The right tool only 25.5% of the time. Letting the model draft first reached 88.1%.</li>
+    <li><b>Why it was flawed:</b> People describe the job, not the program's name.</li>
+    <li><b>Lesson:</b> Let the model choose, then check its choice with plain code.</li>
+  </ul>
+  <h3>Rows that teach copying numbers and names</h3>
+  <ul>
+    <li><b>Tried:</b> The same command patterns filled with different values.</li>
+    <li><b>Result:</b> The skill did not carry over to new patterns.</li>
+    <li><b>Why it was flawed:</b> With only 3 to 5 values per pattern, memorising each pair was easier than learning to copy.</li>
+    <li><b>Lesson:</b> Use many different values per pattern, and check on values never seen.</li>
+  </ul>
+  <h3>Training on with nothing to hold old skills</h3>
+  <ul>
+    <li><b>Tried:</b> Continuing from the best model on new rows, with nothing to anchor what it already knew.</li>
+    <li><b>Result:</b> It forgot 7 to 9% of what it could do before.</li>
+    <li><b>Why it was flawed:</b> New data pulls the weights away from the old skills.</li>
+    <li><b>Lesson:</b> Keep old data in the mix or average with the previous model, and count forgotten answers every round.</li>
+  </ul>
+  <h3>Bigger starting models</h3>
+  <ul>
+    <li><b>Tried:</b> Qwen3 0.6B, and later Qwen3.5 0.8B, on the same data.</li>
+    <li><b>Result:</b> Behind: the 0.8B scored 43.8% after one pass, the 0.5B 47.8% after two.</li>
+    <li><b>Why it was flawed:</b> The comparison was unfair: fewer passes, and one run was stopped early. It settles nothing.</li>
+    <li><b>Lesson:</b> Compare starting models with the same data and recipe, on day one.</li>
+  </ul>
   <p>The mistakes that remain are mostly choices, not missing knowledge: the wrong program, a dropped detail, a number copied or converted wrongly ("45 minutes" became <code>30m</code>).</p>
 
   <h2 id="bugs">Silent bugs</h2>

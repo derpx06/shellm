@@ -32,6 +32,8 @@ const { title, description, intro, toc = [] } = Astro.props;
   .doc h2 { font-size: 2.1rem; line-height: 1; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line);  }
   .doc article p, .doc article li { color: var(--soft); margin-top: 14px; }
   .doc article ul, .doc article ol { padding-left: 20px; }
+  .doc article h3 { margin-top: 30px; font-size: 1.2rem; }
+  .doc article h3 + ul li { margin-top: 6px; }
   .doc pre { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
   .doc code { color: var(--ink); overflow-wrap: anywhere; } .doc pre code { overflow-wrap: normal; }
   .doc .scroll { margin-top: 18px; }

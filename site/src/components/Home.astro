@@ -35,15 +35,21 @@ const faq = [
     <Win title="try it" class="rise flush"><Demo /></Win>
   </section>
 
+  <div class="range" aria-hidden="true"><i></i><i></i><i></i></div>
+
   <section class="sec wide">
     <header><h2>It never <em>runs</em> a thing</h2><p>The command is only text until you decide. Four ways you stay in charge.</p></header>
     <Moves />
   </section>
 
+  <div class="range" aria-hidden="true"><i></i><i></i><i></i></div>
+
   <section class="sec wide">
     <header><h2><em class="red">Red</em> means stop and read</h2><p>Every command is marked from its own text before you press Enter. The marks are a safety net, not a proof.</p></header>
     <Win title="warnings" class="rise flush"><Marks /></Win>
   </section>
+
+  <div class="range" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <section class="sec field lime checking">
     <header><h2>Checked <em>before</em> you see it</h2><p>A small model writes the command. Then plain code, not another model, looks it over.</p></header>
@@ -69,6 +75,8 @@ const faq = [
     <Win title="questions" class="rise flush"><div class="faq" data-stagger>{faq.map(([q, a]) => <details name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div></Win>
   </section>
 
+  <div class="range" aria-hidden="true"><i></i><i></i><i></i></div>
+
 </Base>
 <style>
   .runs { display: flex; overflow: hidden; height: 64px; background: var(--accent); color: var(--on-accent); }
@@ -86,17 +94,25 @@ const faq = [
   .sec:not(.field)::before { content: ""; position: absolute; z-index: -1; inset: 12% 0 0; background: radial-gradient(56% 50% at 50% 56%, color-mix(in srgb, var(--cobalt) 52%, transparent), transparent 100%); }
 
   /* coloured fields: a range of their own colour rises into them, the dark range stands at their foot */
-  .field { margin-block: 90px; }
+  .field { margin-block: 130px 90px; padding-bottom: 134px; }
   .cobalt { background: var(--cobalt); }
   .lime { background: var(--accent); color: var(--on-accent); }
   .field > header p { color: var(--on-cobalt); }
   .lime > header p { color: var(--on-accent); }
   .lime h2 em { color: var(--cobalt); }
-  .field::before, .field::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 96px; pointer-events: none;
-    mask: url(/hero/middle.webp) repeat-x calc(50% + var(--p, 0px)) 100% / 1066px 267px; }
+  .field::before, .field::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 150px; pointer-events: none;
+    mask: url(/hero/middle.webp) repeat-x calc(50% + var(--p, 0px)) calc(100% + var(--r, 0px)) / 1066px 267px; }
   .field::before { bottom: calc(100% - 1px); background: inherit; }
   .cobalt::before { background: var(--cobalt); } .lime::before { background: var(--accent); }
-  .field::after { bottom: -1px; height: 76px; background: var(--bg); mask-image: url(/hero/front.webp); mask-position: calc(50% - var(--p, 0px)) 100%; }
+  .field::after { bottom: -1px; height: 128px; background: var(--bg); mask-image: url(/hero/front.webp); mask-position: calc(50% - var(--p, 0px)) calc(100% + var(--r, 0px)); }
+  /* three ranges between plain sections; they sit in the padding, so they add no height */
+  .sec { z-index: 1; }
+  .range { position: relative; z-index: 0; height: 230px; margin-block: -170px -60px; pointer-events: none; }
+  .range i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; mask: url(/hero/back.webp) repeat-x calc(50% + var(--x, 0px)) calc(100% + var(--y, 0px)) / 1066px 267px;
+    background: linear-gradient(color-mix(in srgb, var(--cobalt) 92%, var(--bg)) calc(100% - 46px), var(--bg)); }
+  .range i:first-child { mask-size: 880px 220px; }   /* its tallest hill is 92% of the picture: keep it inside the box */
+  .range i:nth-child(2) { height: 76%; mask-image: url(/hero/middle.webp); background: linear-gradient(color-mix(in srgb, var(--cobalt) 50%, var(--bg)) calc(100% - 34px), var(--bg)); }
+  .range i:nth-child(3) { height: 52%; mask-image: url(/hero/front.webp); background: var(--bg); }
   .field > :global(.win) { position: relative; }
 
   .sec :global(.flush > .body) { padding: 0; }
@@ -134,7 +150,7 @@ const faq = [
   details p { padding: 0 32px 22px; max-width: 72ch; color: var(--soft); overflow-wrap: break-word; }
 
 
-  #model { padding-block: 28px 62px; }
+  #model { padding-block: 28px 134px; }
   #model > header { gap: 10px; margin-bottom: 18px; }
   .sec.wide { padding-inline: max(16px, (100% - 1120px) / 2); }
   .progress { display: block; height: 4px; background: var(--accent); transform-origin: 0 50%; }
@@ -147,9 +163,12 @@ const faq = [
   @media (max-width: 800px) {
     .sec { padding-block: 48px; }
     .sec > header { margin-bottom: 22px; }
-    .field { margin-block: 60px; }
-    .field::before { height: 62px; mask-size: 600px 150px; }
-    .field::after { height: 48px; mask-size: 600px 150px; }
+    .field { margin-block: 80px 60px; padding-bottom: 86px; }
+    .field::before { height: 96px; mask-size: 600px 150px; }
+    .field::after { height: 80px; mask-size: 600px 150px; }
+    #model { padding-bottom: 86px; }
+    .range { height: 170px; margin-block: -128px -42px; }
+    .range i:nth-child(n) { mask-size: 660px 165px; }
     .modes, .path { grid-template-columns: minmax(0, 1fr); }
     .line { padding: 18px; }
     .checks { grid-template-columns: minmax(0, 1fr); }
