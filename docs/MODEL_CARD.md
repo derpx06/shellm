@@ -17,7 +17,7 @@ From your own code: the prompt must be exactly this format, or the answers get w
 from huggingface_hub import hf_hub_download
 from llama_cpp import Llama
 
-path = hf_hub_download("Manas200/shellm-small", "shellm-q8.gguf")
+path = hf_hub_download("Manas200/nl2sh-shellm-small", "shellm-q8.gguf")
 llm = Llama(model_path=path, n_ctx=1536, verbose=False)
 
 def command(request, tag="posix"):   # tag: posix, debian, rhel, arch, alpine or suse
@@ -37,7 +37,7 @@ The tool adds the checks that make it safer to use (known program, real flags, r
 - **Just the command**, no chat and no explanation to copy around
 - **Knows your Linux**: apt, dnf, pacman, apk and zypper
 - **Safe by design** in the [shellm tool](https://github.com/derpx06/shellm): it never runs anything, and it marks risky commands before you press Enter
-- **Fully open**: the model, the code and [the 265,724-row dataset](https://huggingface.co/datasets/Manas200/shellm-data)
+- **Fully open**: the model, the code and [the 265,724-row dataset](https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data)
 
 ## Next to bigger models
 | Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
@@ -67,7 +67,7 @@ Three full fine-tunes of the public Qwen weights, on growing versions of the tra
 - Prompt: system `Convert the request to one Linux shell command. Output only the command.`, user `[tag] request` (tag: posix, debian, rhel, arch, alpine or suse).
 
 ## Older versions
-The 0.5.5 model is kept under the tag [`v0.5.5`](https://huggingface.co/Manas200/shellm-small/tree/v0.5.5).
+The 0.5.5 model is kept under the tag [`v0.5.5`](https://huggingface.co/Manas200/nl2sh-shellm-small/tree/v0.5.5).
 
 ## Licence
 Apache-2.0, as the base model. Training data includes tldr-pages (CC BY 4.0), NL2Bash (MIT) and NL2SH-ALFA (MIT); see the NOTICE file in the shellm repository.

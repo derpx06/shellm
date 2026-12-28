@@ -8,7 +8,7 @@ Runs fully on your machine. Nothing is ever run for you.
 - **94% of simple requests and 83% of everyday requests right** on our tests
 - **A 0.5B model, about 530 MB, on your own CPU:** no GPU, no cloud, no API key, and your words stay on your machine
 - **Answers in about a second** once loaded, with the right package manager for your Linux
-- **Open all the way:** the code, [the model](https://huggingface.co/Manas200/shellm-small) and [one of the largest open datasets of plain English to Linux commands](https://huggingface.co/datasets/Manas200/shellm-data) (265,724 rows)
+- **Open all the way:** the code, [the model](https://huggingface.co/Manas200/nl2sh-shellm-small) and [one of the largest open datasets of plain English to Linux commands](https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data) (265,724 rows)
 
 ```
 $ shellm show the files
@@ -104,13 +104,13 @@ against a misbehaving local server), `python shellm/test_daemon.py` (breaks the 
 (`PLATFORM=linux/arm64` for ARM) and drives real bash, zsh and fish and the setup screens. `bash scripts/build_gguf.sh` rebuilds the model files, `sh scripts/make_release.sh` builds the release file.
 
 ## For developers
-- **Use the model in your own code**: see the short Python example on the [model page](https://huggingface.co/Manas200/shellm-small).
-- **Use the data**: `load_dataset("Manas200/shellm-data", split="train")`, described on the [dataset page](https://huggingface.co/datasets/Manas200/shellm-data).
+- **Use the model in your own code**: see the short Python example on the [model page](https://huggingface.co/Manas200/nl2sh-shellm-small).
+- **Use the data**: `load_dataset("Manas200/nl2sh-shellm-small-data", split="train")`, described on the [dataset page](https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data).
 - **Train your own**: `python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run` (instructions at the top of `train/train.py`).
 
 ## Where everything is
 - **The program** (this repository): https://github.com/derpx06/shellm. Read the code, report a wrong answer, or send a fix.
-- **The model**: https://huggingface.co/Manas200/shellm-small. One 530 MB file; the installer downloads it for you.
-- **The training data**: https://huggingface.co/datasets/Manas200/shellm-data. 265,724 request and command rows, free to use and to build on, with a plain-language description of where every row came from.
+- **The model**: https://huggingface.co/Manas200/nl2sh-shellm-small. One 530 MB file; the installer downloads it for you.
+- **The training data**: https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data. 265,724 request and command rows, free to use and to build on, with a plain-language description of where every row came from.
 - **How it was made, including what went wrong**: https://shellm.derpx06.com/how-it-was-built/
 - **Website, install and docs**: https://shellm.derpx06.com

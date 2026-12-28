@@ -36,7 +36,7 @@ export const FAQ = [
   ["Which shells?", "bash, zsh and fish. It needs Python 3.10 or newer, on x86_64 with AVX2 or on aarch64."],
   ["How do I remove it?", "Run shellm --uninstall."],
 ];
-export const LINKS = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["Changelog", "/changelog/"], ["GitHub", REPO], ["Model", "https://huggingface.co/Manas200/shellm-small"], ["Training data", "https://huggingface.co/datasets/Manas200/shellm-data"]];
+export const LINKS = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["Changelog", "/changelog/"], ["GitHub", REPO], ["Model", "https://huggingface.co/Manas200/nl2sh-shellm-small"], ["Training data", "https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data"]];
 export const CREDITS = "MIT code. Built on Qwen2.5-Coder (Apache 2.0) with data including tldr-pages (CC BY 4.0), NL2Bash and NL2SH-ALFA (MIT).";
 
 // Requests passed, in percent; null = not run. alfa: the public test InterCode-ALFA (300). own: our everyday test (676).

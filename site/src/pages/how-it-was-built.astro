@@ -2,8 +2,8 @@
 import Doc from "../layouts/Doc.astro";
 import { BOARD, TESTS } from "../lib/site.js";
 const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["glance", "The whole journey"], ["first", "The first attempt"], ["rules", "Rules that never changed"], ["data", "How the data was made"], ["training", "How it was trained"], ["early", "First fine-tunes"], ["small", "Small targeted rounds"], ["release", "Rebuild and first release"], ["rounds", "Ten more rounds"], ["dpo", "What about DPO?"], ["failed", "What did not work out"], ["bugs", "Silent bugs"], ["gpu", "Living on free GPUs"], ["judging", "Testing and judging"], ["end", "Where it ended"], ["others", "Next to bigger models"], ["learn", "Lessons you can reuse"], ["diy", "Fine-tune your own"], ["links", "Take it with you"]];
-const model = "https://huggingface.co/Manas200/shellm-small";
-const data = "https://huggingface.co/datasets/Manas200/shellm-data";
+const model = "https://huggingface.co/Manas200/nl2sh-shellm-small";
+const data = "https://huggingface.co/datasets/Manas200/nl2sh-shellm-small-data";
 const code = "https://github.com/derpx06/shellm";
 ---
 <Doc title="How it was built" description="How shellm's small model was trained: every round, what worked, what failed, and what you can reuse to fine-tune your own." intro="A very small model, one narrow job, and a long lesson in measuring honestly. Written so that you can learn from it before fine-tuning your own." {toc}>
@@ -282,7 +282,7 @@ assistant: pacman -S htop</code></pre>
   <p>These steps use the real files.</p>
   <ol>
     <li><b>Write your test set first</b> and decide what score will count as better, before training anything.</li>
-    <li><b>Look at the data.</b> <code>pip install datasets</code>, then <code>load_dataset("Manas200/shellm-data", split="train")</code>.</li>
+    <li><b>Look at the data.</b> <code>pip install datasets</code>, then <code>load_dataset("Manas200/nl2sh-shellm-small-data", split="train")</code>.</li>
     <li><b>Check your training file</b> before every run: the format, the tags, and that no request equals a test question.</li>
     <li><b>Try a tiny run first</b> with <code>--smoke</code>, so that a broken script fails in minutes, not hours.</li>
     <li><b>Train.</b> Clone <a href={code}>the repository</a> and run <code>python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run</code>. The notes at the top of the file explain the options and how to resume.</li>
