@@ -1,7 +1,17 @@
 ---
 import Doc from "../layouts/Doc.astro";
 ---
-<Doc title="Changelog" description="What changed in each shellm release." toc={[["v055", "0.5.5"], ["v054", "0.5.4"], ["v053", "0.5.3"], ["v052", "0.5.2"], ["v051", "0.5.1"], ["v050", "0.5.0"], ["v040", "0.4.0"]]}>
+<Doc title="Changelog" description="What changed in each shellm release." toc={[["v060", "0.6.0"], ["v055", "0.5.5"], ["v054", "0.5.4"], ["v053", "0.5.3"], ["v052", "0.5.2"], ["v051", "0.5.1"], ["v050", "0.5.0"], ["v040", "0.4.0"]]}>
+  <h2 id="v060">0.6.0, better with everyday words</h2>
+  <ul>
+    <li>New model. On 676 everyday requests, typed the way people type, it is right 83% of the time, up from 64%. On a locked exam of 1,910 hard questions it is 59.5%, up from 54.8%.</li>
+    <li>Package and account commands now come with <code>sudo</code> (<code>doas</code> on Alpine) unless you are root.</li>
+    <li><code>shellm start claude</code> starts a program you have, and <code>shellm go to open source</code> changes into that folder.</li>
+    <li>More warnings when a command does the opposite of your words.</li>
+    <li>Package names are fixed for your Linux (<code>nodejs</code>, not <code>node</code>, and so on), and <code>shellm open nano</code> no longer waits for a file name.</li>
+    <li>The model is now called shellm-small. On the public InterCode-ALFA test it beats Llama 3.1 8B, sixteen times its size. It is for Linux only; Windows and macOS are coming soon.</li>
+    <li>It can still be wrong, mostly on typos and on two jobs in one sentence: read a command before you run it.</li>
+  </ul>
   <h2 id="v055">0.5.5, talk to your terminal</h2>
   <ul>
     <li>New tagline and wording: shellm lets you talk to your terminal. The installer and setup show it.</li>

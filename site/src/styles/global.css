@@ -32,6 +32,6 @@ h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
 html:has(body:not(.home)) { scroll-behavior: smooth; }
 html.anim body.home .hero .inner, html.anim header.top { visibility: hidden; }
 @media (max-width: 760px) { .wrap { width: calc(100% - 32px); } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* fingers need a bigger target than a mouse does */
 @media (pointer: coarse) { button { min-height: 34px; } }

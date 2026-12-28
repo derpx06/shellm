@@ -16,7 +16,7 @@ async function count(req, url, token, salt) {
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
     const id = createHash("sha256").update(salt + ip).digest("hex").slice(0, 16);
     const day = new Date().toISOString().slice(0, 10);
-    const ver = (/^shellm\/([\d.]+)$/.exec(req.headers["user-agent"] || "") || [])[1] || "other";
+    const ver = (/^shellm\/([\d.]+(?:b\d+)?)$/.exec(req.headers["user-agent"] || "") || [])[1] || "other";
     await fetch(`${url}/pipeline`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },

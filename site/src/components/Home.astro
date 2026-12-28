@@ -14,7 +14,7 @@ const faq = [
   ["Is anything I type sent anywhere?", "No. Your words stay on your computer."],
   ["What if I don't name the file?", "It leaves a gap in the command for you to fill in."],
   ["Will it slow my computer down?", "The model loads when you first ask, and leaves memory again when you stop using it or your computer needs it."],
-  ["Where can I get the model and the training data?", "Both are free to download: the model is at huggingface.co/Manas200/shellm and the data at huggingface.co/datasets/Manas200/shellm-data. The code is at github.com/derpx06/shellm."],
+  ["Where can I get the model and the training data?", "Both are free to download: the model is at huggingface.co/Manas200/shellm-small and the data at huggingface.co/datasets/Manas200/shellm-data. The code is at github.com/derpx06/shellm."],
   ["Do I need an account or an API key?", "No. It is free and open source."],
   ["Does it work on macOS or Windows?", "Native Windows and macOS are coming soon. Today it runs on Linux, including WSL on Windows."],
   ["I got a wrong answer. What now?", "Report it on GitHub. It helps make the next model better."],
@@ -25,14 +25,14 @@ const faq = [
   <Hero />
   <div class="runs" role="group" aria-label="Runs on" tabindex="0">{[0, 1].map(n => <ul aria-hidden={n ? "true" : undefined}>{["Debian", "Ubuntu", "Fedora", "RHEL", "Arch", "Manjaro", "Alpine", "openSUSE", "WSL"].map(d => <li>{d}</li>)}</ul>)}</div>
 
+  <section class="sec field cobalt" id="model">
+    <header><h2>Meet the <em>model</em></h2><p>On a public shell test this half-billion model beats Llama 3.1 8B, sixteen times its size, and draws level with a 7B. One 531 MB file, on your own computer.</p></header>
+    <Model />
+  </section>
+
   <section class="sec wide" id="try">
     <header><h2>Try it <em>yourself</em></h2><p>Seventeen real requests. Pick one, change your Linux, and see what comes back, what each part does and how careful to be.</p></header>
     <Win title="try it" class="rise flush"><Demo /></Win>
-  </section>
-
-  <section class="sec field cobalt" id="model">
-    <header><h2>Meet the <em>model</em></h2><p>Half a billion parameters with one job: a line of English in, one command out. It runs on your own computer.</p></header>
-    <Model />
   </section>
 
   <section class="sec wide">
@@ -134,6 +134,8 @@ const faq = [
   details p { padding: 0 32px 22px; max-width: 72ch; color: var(--soft); overflow-wrap: break-word; }
 
 
+  #model { padding-block: 28px 62px; }
+  #model > header { gap: 10px; margin-bottom: 18px; }
   .sec.wide { padding-inline: max(16px, (100% - 1120px) / 2); }
   .progress { display: block; height: 4px; background: var(--accent); transform-origin: 0 50%; }
   /* on a big screen the checks hold still and tick through as you scroll, so the section fills the screen */

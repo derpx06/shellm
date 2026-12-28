@@ -6,7 +6,7 @@ from . import download, engine, picker, shells
 from .core import detect_distro
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MIRRORS = ["https://huggingface.co/Manas200/shellm/resolve/beta"]  # web folders holding the model files
+MIRRORS = ["https://huggingface.co/Manas200/shellm-small/resolve/v0.6.0"]  # web folders holding the model files
 MODEL = "shellm-q8.gguf"
 UTF8 = "utf" in (locale.getpreferredencoding(False) or "").lower()
 MARK = {"ok": ("32", "✓" if UTF8 else "ok"), "note": ("33", "!" if UTF8 else "!"), "bad": ("31", "✗" if UTF8 else "x"), "info": ("2", "·" if UTF8 else "-")}

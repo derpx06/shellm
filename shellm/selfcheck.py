@@ -183,7 +183,35 @@ os.chdir("/"); shutil.rmtree(fx)
 from .core import LANG_PKG, prompt_tag, choose, _same
 for req in ("pip install numpy", "install requests with pip", "npm install react", "create a python venv"): assert prompt_tag(req, "arch") == "posix", req
 assert prompt_tag("install git", "arch") == "arch"
+# installing the language itself is the distro's job ("install node" got a script from the internet and apt on Arch)
+for req in ("install node", "install nodejs", "install python", "please install ruby", "install pip", "install npm on my machine", "uninstall golang"): assert prompt_tag(req, "arch") == "arch", req
+for req in ("install numpy for python", "install express with node", "install python packages from requirements.txt", "cargo install ripgrep"): assert prompt_tag(req, "arch") == "posix", req
 assert _same("pkill -x 'firefox'") == _same('pkill -x firefox') and _same("tail -n 20 -- log.txt") == _same("tail -n20 log.txt")
 assert choose(["kill -9 5678", "kill -9 5678", "kill -9 5678 "]).get("confidence", 0) >= 0.99
+# a command that only the administrator can run gets sudo (doas on Alpine), or it just fails for the person typing it
+from .core import as_admin
+sudo, doas = (lambda p: p == "sudo"), (lambda p: p == "doas")
+for before, after in [("pacman -S telegram-desktop", "sudo pacman -S telegram-desktop"), ("pacman -Syu", "sudo pacman -Syu"), ("pacman -Rns vlc", "sudo pacman -Rns vlc"),
+                      ("apt update && apt upgrade -y", "sudo apt update && sudo apt upgrade -y"), ("DEBIAN_FRONTEND=noninteractive apt-get install -y curl", "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y curl"),
+                      ("dnf -y install git", "sudo dnf -y install git"), ("dnf group install development-tools", "sudo dnf group install development-tools"),
+                      ("zypper in htop; zypper ref", "sudo zypper in htop; sudo zypper ref"), ("apk del git", "sudo apk del git"), ("ufw allow 22", "sudo ufw allow 22"),
+                      ("useradd -m bob", "sudo useradd -m bob"), ("useradd -m bob && passwd bob", "sudo useradd -m bob && sudo passwd bob"), ("groupmod -n a b", "sudo groupmod -n a b"), ("dpkg -i a.deb", "sudo dpkg -i a.deb")]:
+    assert as_admin(before, False, sudo) == after, (before, as_admin(before, False, sudo))
+for same in ("pacman -Ss telegram", "pacman -Qs x", "pacman -Si git", "pacman --version", "apt search x", "apt list --installed", "apt-cache policy git", "dnf info git", "apk search git",
+             "zypper se git", "dpkg -l", "sudo apt install x", "ls -la", "grep 'apt install' notes.txt", "passwd", "cat /etc/passwd", "echo apt install x", "systemctl start docker", "git add .", 'echo "a; apt install x"'):
+    assert as_admin(same, False, sudo) == same, (same, as_admin(same, False, sudo))
+assert as_admin("apk add git", False, doas) == "doas apk add git" and as_admin("apt install x", True, sudo) == "apt install x" and as_admin("apt install x", False, lambda p: False) == "apt install x"
+# names people use that are not the package's name on that system; only install commands are renamed
+from .core import package_names
+for before, after in [("pacman -S telegram", "pacman -S telegram-desktop"), ("pacman -S --needed --noconfirm node", "pacman -S --needed --noconfirm nodejs"),
+                      ("apt install -y docker", "apt install -y docker.io"), ("apt update && apt-get install dig", "apt update && apt-get install bind9-dnsutils"),
+                      ("sudo dnf install netstat", "sudo dnf install net-tools"), ("apk add pip htop", "apk add py3-pip htop"), ("zypper in ping", "zypper in iputils"), ("zypper in netstat", "zypper in net-tools-deprecated"), ("zypper install ifconfig", "zypper install net-tools-deprecated")]:
+    assert package_names(before) == after, (before, package_names(before))
+for same in ("pacman -S htop", "pacman -Ss telegram", "pacman -Si node", "pacman -R telegram", "apt search dig", "apt remove docker", "pip install node", "npm install node", "dnf install docker",
+             "grep 'apt install node' x", "echo pacman -S telegram", "apt install ./node", "ssh user@node"):
+    assert package_names(same) == same, (same, package_names(same))
 shutil.rmtree(tmp)
+# a bare editor is a whole command: "open nano" must not wait for a file name
+from shellm.ground import ground, GAP
+assert ground("nano", "open nano")[0] == "nano" and GAP in ground("cat", "show the file")[0]
 print("selfcheck ok")

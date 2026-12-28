@@ -1,11 +1,11 @@
 #!/bin/sh
-# Beta installer (opt-in):  curl -fsSL https://shellm.derpx06.com/install-beta.sh | sh
+# Kept for old links:  install-beta.sh installs the same release as install.sh
 # Downloads one tagged shellm release and runs its install.sh (which adds Python if needed). Options are passed on: --yes
 set -eu
 main() {  # wrapped so a cut download runs nothing
-  VERSION=v0.6.0b1
+  VERSION=v0.6.0
   ARCHIVE="${SHELLM_ARCHIVE_URL:-https://github.com/derpx06/shellm/archive/refs/tags/$VERSION.tar.gz}"
-  MODEL="${SHELLM_MODEL_URL:-https://huggingface.co/Manas200/shellm/resolve/beta}"
+  MODEL="${SHELLM_MODEL_URL:-https://huggingface.co/Manas200/shellm-small/resolve/v0.6.0}"
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then  # a turning ring while the download runs
     case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in C|POSIX|*[Aa][Ss][Cc][Ii][Ii]*|*8859*) FR="| / - \\";; *) FR="◜ ◠ ◝ ◞ ◡ ◟";; esac

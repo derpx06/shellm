@@ -1,149 +1,244 @@
 ---
 import Doc from "../layouts/Doc.astro";
-const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["first", "The first attempt"], ["restart", "Starting over"], ["process", "The process, step by step"], ["data", "What the data is made of"], ["tests", "How it was tested"], ["training", "Teaching the model"], ["middle", "The long middle"], ["failed", "What did not work"], ["wrong", "What went wrong"], ["tool", "From model to tool"], ["end", "Where it ended"], ["beta", "Beta 1"], ["unknown", "What is not known"], ["learn", "Lessons you can reuse"], ["diy", "Do it yourself"], ["links", "Take it with you"]];
-const model = "https://huggingface.co/Manas200/shellm";
+import { BOARD, TESTS } from "../lib/site.js";
+const toc = [["why", "Why it was built"], ["job", "The job and the model"], ["glance", "The whole journey"], ["first", "The first attempt"], ["rules", "Rules that never changed"], ["data", "How the data was made"], ["training", "How it was trained"], ["early", "First fine-tunes"], ["small", "Small targeted rounds"], ["release", "Rebuild and first release"], ["rounds", "Ten more rounds"], ["dpo", "What about DPO?"], ["failed", "Everything that did not work"], ["bugs", "Silent bugs"], ["gpu", "Living on free GPUs"], ["judging", "Testing and judging"], ["end", "Where it ended"], ["others", "Next to bigger models"], ["learn", "Lessons you can reuse"], ["diy", "Fine-tune your own"], ["links", "Take it with you"]];
+const model = "https://huggingface.co/Manas200/shellm-small";
 const data = "https://huggingface.co/datasets/Manas200/shellm-data";
 const code = "https://github.com/derpx06/shellm";
 ---
-<Doc title="How it was built" description="The full story of shellm: a half-billion-parameter model, a dataset that had to be thrown away and rebuilt, the process that replaced it, and everything that went wrong." intro="A very small model, one narrow job, and a long lesson in measuring honestly." {toc}>
+<Doc title="How it was built" description="How shellm's small model was trained: every round, what worked, what failed, and what you can reuse to fine-tune your own." intro="A very small model, one narrow job, and a long lesson in measuring honestly. Written so that you can learn from it before fine-tuning your own." {toc}>
   <h2 id="why">Why it was built</h2>
   <p>This started with a simple, personal annoyance: I kept forgetting terminal commands. Not the hard ones, the everyday ones. How do I see what is using the disk? How do I find that one file? What was the flag for extracting this archive? I knew exactly what I wanted to do, and I still had to stop, open a browser, search, skim a few pages and copy something back.</p>
   <p>If it happens to someone who uses the terminal all the time, it is much worse for someone who is new. The terminal is powerful, but it does not make itself easy to get into. There is no menu, no hint, and a wrong command can do real damage. A lot of people never feel comfortable using it, even though what they want to do is usually simple to say in words.</p>
-  <p>So I wanted the terminal to be easy for anyone: say what you want in plain words, and the command appears on your prompt, ready for you to read and press Enter. No searching, no account, nothing to remember. It had to work on your own computer, offline, keep your words private and never run anything by itself, so that a beginner can try it without fear. A giant model was out of the question, so it became a very small one, trained very carefully for this one job. How that went is the rest of this page.</p>
+  <p>So I wanted the terminal to be easy for anyone: say what you want in plain words, and the command appears on your prompt, ready for you to read and press Enter. No searching, no account, nothing to remember. It had to work on your own computer, offline, keep your words private and never run anything by itself, so that a beginner can try it without fear. A giant model was out of the question, so it became a very small one, trained very carefully for this one job.</p>
 
   <h2 id="job">The job and the model</h2>
-  <p>The idea was narrow on purpose. Take a language model small enough to run on an ordinary laptop processor, under one billion parameters, and teach it to do exactly one thing: read a request in plain words and answer with a single Linux command. No explanation, no chat, nothing to read around.</p>
-  <p>The model chosen was <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct">Qwen2.5-Coder-0.5B-Instruct</a>, half a billion parameters, already comfortable with code. On its own it was no use for this. Asked for a command, it talked: it scored 2.4% on the first private test, mostly because it rarely produced a bare command at all.</p>
+  <p>Take a language model small enough to run on an ordinary laptop processor, under one billion parameters, and teach it to do exactly one thing: read a request in plain words and answer with a single Linux command. No explanation, no chat.</p>
+  <p>The model is <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct">Qwen2.5-Coder-0.5B-Instruct</a>, half a billion parameters and already comfortable with code. Untrained, it was no use for this: asked for a command, it talked, and it scored 2.4% on the first test.</p>
+  <p>Every row of training data, every test and the tool use one exact format:</p>
+  <pre><code>system:    Convert the request to one Linux shell command. Output only the command.
+user:      [arch] install htop
+assistant: pacman -S htop</code></pre>
+  <p>The tag names the Linux family: <code>posix</code>, <code>debian</code>, <code>rhel</code>, <code>arch</code>, <code>alpine</code> or <code>suse</code>.</p>
+
+  <h2 id="glance">The whole journey</h2>
+  <p>Versions were numbered v1 to v19 up to the first release; not every number was a finished training run. Ten numbered rounds came after it. The model you get today is the average of the last three.</p>
+  <div class="scroll"><table>
+    <tr><th>Phase</th><th>What happened</th></tr>
+    <tr><td>First attempt</td><td>Thrown away: the data was broken and the tests had leaked into it.</td></tr>
+    <tr><td>First fine-tunes (v1 to v5)</td><td>From 2.4% to 53.5% exact matches (about 61% when judged). New kinds of commands helped, more copies did not.</td></tr>
+    <tr><td>Small targeted rounds (v7 to v11)</td><td>Each fixed something and forgot something else.</td></tr>
+    <tr><td>Rebuild and first release (v14 to v19)</td><td>A much harder exam, data checked by running it, and shellm 0.5.</td></tr>
+    <tr><td>Ten rounds on everyday requests</td><td>Large gains on the way people really type, and shellm 0.6.</td></tr>
+  </table></div>
+  <p>Each phase had its own test, so compare scores inside one table, never across tables.</p>
 
   <h2 id="first">The first attempt</h2>
-  <p>The first attempt followed the obvious path: gather a large collection of command examples from the web and let language models write more. A small pilot on 10,000 examples reached 35.6% on the test. A bigger run on about 104,000 rows reached 38.5%. It felt like progress.</p>
-  <p>Then the data was audited, and the progress turned out to be an illusion. 45.7% of the rows were broken mixtures of unrelated pieces. Worse, almost every test question also appeared in the training data, so the model had been scored mostly on what it had already seen. The scores measured memory, not skill.</p>
+  <p>The obvious path: gather a large collection of command examples from the web and let language models write more. A pilot on 10,000 examples scored 35.6%, a run on 104,000 rows 38.5%. It felt like progress.</p>
+  <p>Then the data was audited. <b>45.7% of the rows were broken mixtures of unrelated pieces</b>, and 99.56% of the splits leaked into each other, so the model had mostly been scored on what it had already seen. The scores measured memory, not skill. Everything was archived and the project started again.</p>
 
-  <h2 id="restart">Starting over</h2>
-  <p>On 24 November the whole collection was archived and the project began again with rules that never changed afterwards:</p>
+  <h2 id="rules">Rules that never changed</h2>
   <ul>
     <li>Write and freeze the test questions first. Never train on them.</li>
-    <li>Language models may write how people phrase a request, and they may judge. They may not write the commands used as the correct answers. Those come from real sources, or from templates whose values are filled in by code.</li>
+    <li>Language models may write how people phrase a request, and they may judge. The correct command comes from a real source or from a template filled in by code. (This was relaxed once, late on, with a stricter check: see <a href="#rounds">ten more rounds</a>.)</li>
     <li>Every check is automated. No human annotators.</li>
-    <li>Generated commands run only in throwaway containers, one per Linux family, with no network, a read-only system and dropped privileges. Never on the host.</li>
-    <li>Rows that a check is unsure about are set aside with a reason. Nothing is silently deleted.</li>
+    <li>Generated commands run only in throwaway containers with no network, a read-only system and dropped privileges. Never on the real machine.</li>
+    <li>Rows a check is unsure about are set aside with a reason. Nothing is silently deleted.</li>
   </ul>
 
-  <h2 id="process">The process, step by step</h2>
-  <p>This is what a row went through before it could teach the model anything. The released model learned from 181,048 of them, and beta 1 from 265,724 (<a href={data}>training set</a>).</p>
+  <h2 id="data">How the data was made</h2>
   <ol>
-    <li><b>List the skills.</b> About 2,500 everyday jobs, such as "show disk usage by folder", "stop a service", "find large files" or "remove a line from the crontab". Each skill is one idea, not one command.</li>
-    <li><b>Write the command forms once.</b> For each skill, the correct commands are written down a single time, with slots for the values: a file name, a port, a user, a package.</li>
-    <li><b>Let code fill the slots.</b> Realistic values come from code, not a language model, so the command is always exactly what was written down. Names and addresses are invented examples.</li>
-    <li><b>Run every command.</b> Each one runs in a throwaway container for each Linux family: Debian and Ubuntu, Fedora and RHEL, Arch, Alpine and openSUSE. The programs and flags are checked against that distro's own image, and the row records where the command worked. A command that ran on most families is preferred; one that works on a single family gets that family's tag.</li>
-    <li><b>Add real examples.</b> Pairs from tldr-pages that ran after their placeholders were filled, pairs from NL2SH-ALFA and NL2Bash that survived a strict review, and pipelines of several commands composed and run on test files.</li>
-    <li><b>Write the many ways to ask.</b> Language models wrote how a person might ask for each command: short and blunt, polite, vague, with a typo. They never wrote the command itself.</li>
-    <li><b>Review and judge.</b> Another model reviewed each row, and Gemini judged whether two commands meant the same thing. Every batch had deliberately wrong rows planted in it. A reviewer who missed them was not trusted, and a second reviewer from a different model family checked the first.</li>
-    <li><b>Balance.</b> Each command was capped at a few phrasings, because twenty near-copies taught the model to memorise. The mix of Linux families was tuned toward how people actually use Linux.</li>
-    <li><b>Remove anything close to a test question.</b> By exact match, by the same command with different words, and by similarity. Anything removed or doubtful is kept with its reason in the dataset's quarantine files, never deleted.</li>
-    <li><b>Check the file.</b> A final script checks the format, the tags and that no request equals a test question, before any training run starts.</li>
+    <li><b>List the skills.</b> About 2,500 everyday jobs, such as "show disk usage by folder" or "stop a service". One skill is one idea, not one command.</li>
+    <li><b>Write the command forms once,</b> with slots for the values: a file name, a port, a user, a package.</li>
+    <li><b>Let code fill the slots,</b> so the command is always exactly what was written down.</li>
+    <li><b>Run every command</b> in a container for each Linux family and record where it worked.</li>
+    <li><b>Add real examples</b> from <a href="https://github.com/tldr-pages/tldr">tldr-pages</a>, NL2SH-ALFA and NL2Bash after a strict review. Raw ALFA was about half junk.</li>
+    <li><b>Write the many ways to ask:</b> short, polite, vague, with a typo. A language model writes these, not the command.</li>
+    <li><b>Review and judge</b> every batch, with deliberately wrong rows planted in it. A reviewer who missed them was not trusted.</li>
+    <li><b>Balance.</b> Cap each command at a few phrasings. Twenty near-copies only taught memorising.</li>
+    <li><b>Remove anything close to a test question:</b> exact words, the same command in other words, and similar wording.</li>
+    <li><b>Check the file</b> with a script before any training starts.</li>
   </ol>
-  <p>The judges were weaker than they looked. On one model, Gemini called 66.2% of the answers equivalent, while an independent check put it nearer 61%. After that, an exact-match score always sat beside any judged one.</p>
+  <p>The final <a href={data}>training file</a> has 265,724 rows: 223,111 different pairs and 146,212 different commands. Of those rows, 214,576 come from templates, tldr-pages (20,547), NL2SH-ALFA (6,499) and NL2Bash (1,598), and 51,148 have commands written by language models in rounds 5 to 10.</p>
 
-  <h2 id="data">What the data is made of</h2>
-  <p>The released model (v19) was built from these. What beta 1 added is <a href="#beta">further down</a>.</p>
+  <h2 id="training">How it was trained</h2>
   <ul>
-    <li><b>Skill templates and combinations:</b> 81,638 rows (57,855 and 23,783).</li>
-    <li><b>tldr-pages, ALFA and NL2Bash:</b> 28,694 rows (20,596, 6,500 and 1,598). Raw ALFA was about half junk, so only a fraction was usable.</li>
-    <li><b>Composed pipelines:</b> 5,497 rows.</li>
-    <li><b>Carried over from the previous build (v14):</b> 65,219 rows, including 26,737 short, plain requests restored in the final version after the rebuild had lost them.</li>
+    <li><b>Full fine-tune:</b> all the model's weights were updated, starting from the public Qwen weights.</li>
+    <li><b>Loss on the answer only:</b> the model is scored on the command it has to write, never on the request.</li>
+    <li><b>Settings of the final rounds:</b> one pass over the data, learning rate 2e-5 with a cosine schedule and a short warm-up, batches of 4 added up 8 times (32 in effect), texts up to 256 tokens.</li>
+    <li><b>Free cloud GPUs</b> (Colab and Kaggle), saving every 300 steps so a run could resume.</li>
+    <li><b>Shipping format:</b> one 8-bit GGUF file of about 530 MB that llama.cpp runs on a normal processor.</li>
   </ul>
-  <p>All of it is in the <a href={data}>dataset</a>, with a column saying where each row came from.</p>
+  <p>Shrinking the model cost almost nothing. Measured on the same questions:</p>
+  <div class="scroll"><table>
+    <tr><th>File</th><th>Size</th><th>Exact answers (of 293)</th><th>Time per answer</th></tr>
+    <tr><td>16-bit</td><td>994 MB</td><td>119</td><td>0.57 s</td></tr>
+    <tr><td>8-bit (shipped)</td><td>531 MB</td><td>116</td><td>0.46 s</td></tr>
+    <tr><td>4-bit</td><td>398 MB</td><td>115</td><td>0.42 s</td></tr>
+  </table></div>
 
-  <h2 id="tests">How it was tested</h2>
-  <p>The test questions were written and frozen before any training row for that round was built, then kept out of training. Each skill sits on one side only, so tuning on the practice half cannot leak into the final half, and the final half is read only when deciding whether to ship.</p>
-  <p>An answer counts if it matches the expected command, gives the same output on test files, or is accepted by two blind judges. A third judge breaks ties. Because models can be fooled, wrong answers are planted in every judging batch and the judges are scored on catching them.</p>
-  <p>Models are compared on the same questions, one against the other, and a difference under about five points on a few hundred questions is treated as noise. The scores in this story come from a 1,000-question hard practice set and a 160-question everyday set.</p>
+  <h2 id="early">First fine-tunes</h2>
+  <p>Exact matches on 340 private questions.</p>
+  <div class="scroll"><table>
+    <tr><th>Run</th><th>What changed</th><th>Score</th></tr>
+    <tr><td>Untrained</td><td>the public model</td><td>2.4%</td></tr>
+    <tr><td>Pilot</td><td>10,000 rows</td><td>35.6%</td></tr>
+    <tr><td>v1</td><td>104,000 rows</td><td>38.5%</td></tr>
+    <tr><td>v3</td><td>contrast examples: near-identical requests that need different commands</td><td>47.4%</td></tr>
+    <tr><td>v4</td><td>582,000 rows</td><td>52.1% early, then 48.2% as it kept training</td></tr>
+    <tr><td>v5</td><td>129,000 balanced rows, at most 4 phrasings each</td><td>53.5%</td></tr>
+  </table></div>
+  <p>The big lesson: <b>new and different commands help, more copies of the same ones do not.</b> v4 was four and a half times bigger than v5 and no better. For scale: on another frozen test the trained 0.5B model got 187 of 431 exactly right, and an untrained 1.5B coding model got 75.</p>
 
-  <h2 id="training">Teaching the model</h2>
-  <p>Training used free cloud GPUs that vanish without notice, plus a laptop for small runs. Every job saved often and could resume. The model was fully fine-tuned, not patched: all of its weights were updated, and the loss counted only the command it had to write, never the request. The best checkpoint was picked by how many held-out questions it answered correctly, never by the training loss.</p>
-  <p>The finished model is a single 531 MB file, converted to an 8-bit GGUF so that llama.cpp can run it on an ordinary processor. It answers in about half a second and unloads itself when you stop using it. You can <a href={model}>download it</a> and use it from your own code with a few lines.</p>
-
-  <h2 id="middle">The long middle</h2>
+  <h2 id="small">Small targeted rounds</h2>
+  <p>The next idea was to add a small set of rows for each weak area.</p>
   <ul>
-    <li><b>Late November.</b> New distinct commands and contrasting examples lifted the judged score from 43.7% to 66.2%. A run on 582,000 rows stopped improving after about 1,500 steps: more of the same only taught memorising.</li>
-    <li><b>Early December.</b> Small targeted rounds each fixed something and made the model forget 7 to 9% of what it knew. Blending the new weights half and half with the old ones kept the gains and removed most of the forgetting.</li>
-    <li><b>Mid December.</b> The data was rebuilt around commands verified to run on most distros. On the 1,000-question practice test the score rose from 35.3% (v14) to 47.8% (v16), a gain too large to be chance.</li>
-    <li><b>The last rounds.</b> Cleaner and larger data reached 49.7%. Restoring the 26,737 short, plain requests gave v19: 49.9% on hard questions and 86.2% on everyday ones. That is the released model.</li>
-  </ul>
-
-  <h2 id="failed">What did not work</h2>
-  <ul>
-    <li><b>More rows of the same kind.</b> The model memorised them instead of getting better.</li>
-    <li><b>Averaging checkpoints.</b> It looked like a win (p = 0.001) until it was measured on cleaner questions.</li>
-    <li><b>Small test sets.</b> They produced gains that were not real.</li>
-    <li><b>Judging progress by training loss.</b> It pointed the wrong way more than once.</li>
-    <li><b>Retrieval.</b> Putting three similar verified commands in the prompt scored 51.8% on hard questions but lost 3.8 points on basic ones.</li>
-    <li><b>A bigger model.</b> A 0.8B model with one training pass scored 43.8%, worse than the 0.5B.</li>
-  </ul>
-  <p>Neither of the last two beat the released model by the five points that had been set as the bar. The mistakes that remain are mostly choices: the wrong program, a dropped qualifier, a value copied badly.</p>
-
-  <h2 id="wrong">What went wrong</h2>
-  <ul>
-    <li>A distillation loss silently did nothing, because the library returned values with no gradient. A test that checks the loss really moves the weights now guards it.</li>
-    <li>An over-strict syntax rule once dropped 16,209 good rows without anyone noticing. Filters can now only set rows aside, with a reason.</li>
-    <li>Writers left artefacts: a literal "rushed" label on prompts, invented <code>deploy@</code> logins that the model then copied, tools taught that were not installed.</li>
-    <li>Always sending the distro name made "show the files" turn into a package command on Arch. The tool now adds it only when the request depends on it.</li>
-    <li>An early version of the tool ran <code>--help</code> on programs the model named. That is gone, and a test asserts that nothing is ever executed.</li>
+    <li>Rounds of 9,000 to 27,000 rows each fixed something and <b>made the model forget 7 to 9%</b> of what it knew.</li>
+    <li>Mixing the new weights half and half with the old ones kept the gains and removed most of the forgetting. In a blind head-to-head the mix beat the old model 43 to 21 on the questions where they differed.</li>
+    <li>A round with all the data plus a "teacher" loss (keep agreeing with the old model) forgot less, 3.6%, in its first part. The free GPU was taken away before it finished.</li>
+    <li>The model was inventing names such as <code>eth0</code> or a file name. Teaching it to leave a slot like <code>&lt;file&gt;</code> took invented names from 7.3% to 1.0%.</li>
   </ul>
 
-  <h2 id="tool">From model to tool</h2>
-  <p>The model cannot see your computer, so shellm wraps it in checks: does the syntax parse, does the program exist, are the flags in its manual, was a file name invented? An invented name is replaced with a gap for you to fill. Risky commands get a mark. The command lands on your prompt and waits for you to press Enter. Nothing is ever run for you.</p>
+  <h2 id="release">Rebuild and first release</h2>
+  <p>The data was rebuilt around commands verified to run on most Linux families, and a much harder exam of 1,000 questions was written. Scores on it start low on purpose.</p>
+  <div class="scroll"><table>
+    <tr><th>Model</th><th>Rows</th><th>Hard exam</th></tr>
+    <tr><td>v14</td><td>157,658</td><td>35.3%</td></tr>
+    <tr><td>v16</td><td>130,216</td><td>47.8%</td></tr>
+    <tr><td>v18</td><td>154,311</td><td>49.7%</td></tr>
+    <tr><td>v19</td><td>181,048</td><td>49.9%, and 86.2% on 160 everyday requests</td></tr>
+  </table></div>
+  <p>Cleaner data did more than more data: v16 had fewer rows than v14 and scored 12 points higher. The rebuild had also lost 26,737 short, plain requests; putting them back gave v19, which was released as shellm 0.5.</p>
+
+  <h2 id="rounds">Ten more rounds</h2>
+  <p>Real use showed the gap: people type short, casual, badly spelled things such as "start claude" or "wifi password". Three new tests were built: 777 simple commands, 676 natural requests and an older set of 394.</p>
+  <p>Templates could not cover how varied real requests are, so from round 5 language models wrote the commands too. Each pair had to parse as shell and get past two model judges. Not all of them were run.</p>
+  <div class="scroll"><table>
+    <tr><th>Round</th><th>What was added</th><th>Hard 1,000</th><th>Natural 676</th><th>Simple 777</th></tr>
+    <tr><td>Start (v19)</td><td></td><td>49.9</td><td>64.2</td><td>85.3</td></tr>
+    <tr><td>1 to 3</td><td>plain short requests, flag details, pipelines; retraining versus continuing</td><td>52.7 (round 1)</td><td></td><td>91.8 (round 1)</td></tr>
+    <tr><td>4</td><td>everyday drills</td><td>52.3</td><td></td><td>93.6</td></tr>
+    <tr><td>5</td><td>1,642 everyday requests</td><td>52.6</td><td>63.8</td><td></td></tr>
+    <tr><td>6</td><td>package and multi-step requests</td><td>54.2</td><td>74.6</td><td>93.6</td></tr>
+    <tr><td>7</td><td>1,751 medium-difficulty requests</td><td>54.5</td><td>75.6</td><td>92.9</td></tr>
+    <tr><td>8</td><td>2,519 on desktop, media, network and system work</td><td>52.0</td><td>81.8</td><td>93.1</td></tr>
+    <tr><td>9</td><td>the model's own past mistakes, corrected</td><td>52.0</td><td>82.2</td><td>93.4</td></tr>
+    <tr><td>10</td><td>3,147 more checked requests</td><td>54.3</td><td>82.8</td><td>94.9</td></tr>
+    <tr><td><b>Average of 8, 9 and 10</b></td><td>the weights of the three models averaged</td><td><b>55.6</b></td><td><b>82.8</b></td><td><b>94.3</b></td></tr>
+  </table></div>
+  <p>Up to round 7 the figures are for a mix of the new model with v19, because a new model alone had forgotten too much (one lost 5 points on the hard exam). From round 8 the new model is measured on its own. Round 10's extra data changed nothing measurable.</p>
+  <p>The real surprise was the final exam: 1,910 hard questions that had been locked and never used for any choice. Round 9 alone scored 55.5% against v19's 54.8%, no real change. <b>The average of rounds 8, 9 and 10 scored 59.5%</b>, the first clear gain on that exam. Averaging beat more data.</p>
+
+  <h2 id="dpo">What about DPO?</h2>
+  <p>DPO (direct preference optimisation) teaches a model from pairs: a better answer and a worse one. <b>The model you download was not trained with it.</b> It was tried three times:</p>
+  <ol>
+    <li><b>Learning from its own mistakes,</b> on an early model: stopped in the second cycle and never scored.</li>
+    <li><b>On v16:</b> ran out of memory on the free GPU, three times.</li>
+    <li><b>After round 4,</b> and this one finished. The model's wrong answers to training requests were mined: the verified command was "chosen", the model's answer "rejected". Pairs that differed only in spacing or flag order were dropped, and a judge kept the clear cases, leaving 593 of 2,726. It trained with a small learning rate (1e-6), beta 0.1 and an extra anchor term to stop it drifting. <b>Result: no gain</b> (natural requests 73.6% against 73.4%, simple 93.1% against 93.6%), so it was dropped.</li>
+  </ol>
+  <p>What to take from it: 593 pairs is a small set, and this does not show DPO cannot work here. It shows that for this job, fixing the training data paid off much sooner.</p>
+
+  <h2 id="failed">Everything that did not work</h2>
+  <div class="scroll"><table>
+    <tr><th>Idea</th><th>What happened</th></tr>
+    <tr><td>More rows or more passes of the same kind</td><td>Training loss fell, real answers got worse: memorising.</td></tr>
+    <tr><td>Averaging checkpoints, early on</td><td>Looked like a sure win (p = 0.001) and vanished on a cleaner test.</td></tr>
+    <tr><td>Letting several answers vote</td><td>0 to 2 questions better: nothing.</td></tr>
+    <tr><td>Re-ranking answers by words in the request</td><td>132 right before, 132 after. Kept only as a warning.</td></tr>
+    <tr><td>Putting help text in the prompt of the untrained model</td><td>From 182 right down to 61. It copied from the text.</td></tr>
+    <tr><td>Finding the right tool by matching words</td><td>Right tool only 25.5% of the time.</td></tr>
+    <tr><td>Rows to teach copying values such as numbers</td><td>Did not carry over: with a few values each, memorising was easier than copying.</td></tr>
+    <tr><td>Retrieval: three similar checked commands in the prompt</td><td>Better on hard questions (51.8%), 3.8 points worse on everyday ones.</td></tr>
+    <tr><td>A bigger base model (Qwen3.5 0.8B, one pass)</td><td>43.8% against 47.8% for the 0.5B trained on two passes. Not a like-for-like test.</td></tr>
+    <tr><td>Qwen3 0.6B</td><td>Behind at the point it was stopped. Not a fair verdict either.</td></tr>
+    <tr><td>Retraining from scratch without mixing</td><td>Forgot old skills.</td></tr>
+  </table></div>
+  <p>The mistakes that remain are mostly choices, not missing knowledge: the wrong program, a dropped detail, a number copied or converted wrongly ("45 minutes" became <code>30m</code>).</p>
+
+  <h2 id="bugs">Silent bugs</h2>
+  <p>These cost the most, because nothing crashed.</p>
+  <ul>
+    <li><b>A loss that did nothing.</b> The library returned the model's outputs with no gradient, so the teacher term trained nothing. A test now checks that the loss really moves the weights.</li>
+    <li><b>An over-strict filter</b> dropped 16,209 good rows without anyone noticing. Filters may now only set rows aside, with a reason.</li>
+    <li><b>Choosing by validation loss</b> picked a model that scored 27.1% while others scored 35 to 38%.</li>
+    <li><b>A restarted job began from zero</b> without saying so.</li>
+    <li><b>Writer habits became model habits:</b> a stray word "rushed" glued onto 1,487 requests, made-up <code>deploy@</code> logins that the model then copied, tools taught that are usually not installed.</li>
+    <li><b>Skewed rows:</b> of 286 <code>id</code> rows only 45 were a plain <code>id &lt;user&gt;</code>, and the model never answered plain <code>id</code>.</li>
+    <li><b>Wrong style:</b> the training requests said "I want to" and "I need to", while people type short orders and questions.</li>
+    <li><b>Test questions in the training data,</b> twice: once a checking script had not been told about two newer tests.</li>
+    <li><b>Only the product showed it:</b> always adding the Linux tag made "show the files" answer with a package command on Arch. No benchmark noticed.</li>
+  </ul>
+
+  <h2 id="gpu">Living on free GPUs</h2>
+  <ul>
+    <li>Sessions are taken back without warning, after 15 minutes or 4 hours. One run was lost at about 88% because nothing had been copied off.</li>
+    <li>Save often, split long runs into parts with checksums, and resume from the last part.</li>
+    <li>Resubmitting a queued job every 8 minutes got no GPU in 3 hours. Submitting once and waiting worked.</li>
+    <li>A laptop processor can train this size, slowly: about 28 seconds per batch of 32.</li>
+    <li>Compute was almost entirely free. No full record of language-model spending was kept, so the total cost is not known. Keep a ledger from day one.</li>
+  </ul>
+
+  <h2 id="judging">Testing and judging</h2>
+  <ul>
+    <li>Test questions were written and frozen before the training rows, with each skill on one side only.</li>
+    <li>An answer counts if it matches the expected command, gives the same result on test files, or two blind model judges accept it. A third breaks ties.</li>
+    <li><b>Judges are weaker than they look.</b> One called 66.2% of answers right where a second check put it near 61%. Keep an exact-match score beside every judged one.</li>
+    <li><b>Test the judges:</b> plant wrong answers in every batch. Some models caught all 60 of a trial set; smaller ones caught only 40 or 47, and were not used.</li>
+    <li>On a few hundred questions, a difference under about five points is noise. Compare two models on the same questions.</li>
+  </ul>
 
   <h2 id="end">Where it ended</h2>
-  <p>The released model scores about 50% on the hard 1,000-question test and 86% on everyday requests, with a margin of roughly three points on the first and six on the second. On the hard set about half the answers are still wrong, so every command should be read before it runs.</p>
+  <div class="scroll"><table>
+    <tr><th>Test</th><th>shellm 0.5 (v19)</th><th>shellm 0.6</th></tr>
+    <tr><td>Natural everyday requests (676)</td><td>64.2%</td><td>82.8%</td></tr>
+    <tr><td>Older everyday set (394)</td><td>72.6%</td><td>86.3%</td></tr>
+    <tr><td>Simple commands (777, automatic check)</td><td>85.3%</td><td>94.3%</td></tr>
+    <tr><td>Hard practice (1,000)</td><td>49.9%</td><td>55.6%</td></tr>
+    <tr><td>Locked final exam (1,910)</td><td>54.8%</td><td>59.5%</td></tr>
+  </table></div>
+  <p>On the natural set, simple requests are right 95.1% of the time, medium 80.7% and hard 49.5%. The 676 and 394 sets were run through the shellm tool, the other three with the model alone. The 676 set helped choose the model; the final exam did not. Typos, two jobs in one sentence and long multi-step requests are still weak, so read every command before you run it.</p>
+  <p>The model cannot see your computer, so shellm wraps it in checks: does the syntax parse, does the program exist, are the flags real, was a file name invented? It adds <code>sudo</code> where a package command needs it, marks risky commands, and never runs anything.</p>
 
-  <h2 id="beta">After the release: beta 1</h2>
-  <p>Later rounds added everyday requests, many of them badly typed: desktop, media, network, packages and system jobs. For these, language models wrote the commands as well as the requests, so each pair had to parse as shell and get past two model judges. The training file grew to 265,724 rows. The last three rounds were then averaged into one model, published on 28 December as <b>0.6.0 beta 1</b>.</p>
-  <ul>
-    <li><b>Everyday requests (676):</b> 95.1% on simple ones, 80.7% on medium, 49.5% on hard. This set helped choose the model.</li>
-    <li><b>The locked final exam (1,910 hard questions):</b> 59.5%.</li>
-  </ul>
-  <p>It is opt-in: <code>curl -fsSL https://shellm.derpx06.com/install-beta.sh | sh</code></p>
-
-  <h2 id="unknown">What is not known</h2>
-  <ul>
-    <li>No complete ledger of language-model spend exists for the early work, so the total cost cannot be stated.</li>
-    <li>The hard test has only about a thousand questions, so small differences between models are not proven.</li>
-    <li>Earlier versions of the test questions were exposed in the public repository's history, so scores on those older sets are selection scores, not clean results.</li>
-  </ul>
+  <h2 id="others">Next to bigger models</h2>
+  <p>InterCode-ALFA is a public test by other people: 300 requests, and each command is really run in a container. A task passes if it does the same job as the reference command.</p>
+  <div class="scroll"><table>
+    <tr><th>Model</th><th>Size</th>{TESTS.map(([, label]) => <th>{label}</th>)}</tr>
+    {BOARD.map(x => <tr><td>{x.ours ? <b>{x.name}</b> : x.name}</td><td>{x.size}</td>{TESTS.map(([key]) => <td>{x[key] == null ? "–" : `${x[key]}%`}</td>)}</tr>)}
+  </table></div>
+  <p>Read it with care. The other models are general ones that were not trained for shell, each shown at its best setting; their scores are the ones <a href="https://arxiv.org/html/2502.06858v1">the test's authors</a> published. Ours was scored with the same method, on another machine, so it is not a side-by-side run. A gap of a few points on 300 tasks is noise: we are level with Qwen2.5-Coder 7B, not ahead of it. Our starting model passed 36% at best and 10% used as it comes. Big cloud models do better: GPT-4o passed 74%. Fine-tuned models are not in this table. Our everyday test is judged by language models and also helped choose this model, so read that column as ours. A dash means not run. Two of the 300 requests also appear in our training data; without them the score is 62.1%.</p>
 
   <h2 id="learn">Lessons you can reuse</h2>
-  <p>None of these are specific to shell commands. They apply to anyone fine-tuning a small model for one narrow job.</p>
   <ol>
-    <li><b>Build the test first, and keep it out of reach.</b> Write a large, clean test set before touching training data, freeze it with a checksum, and never choose a model by the set you report on.</li>
-    <li><b>Check for leaks in three ways.</b> Exact text match, the same command with different words, and near-identical wording. Any one alone missed rows.</li>
-    <li><b>Let models write language, not labels.</b> A model is good at many ways of asking and bad at being the ground truth. Take the answers from real sources or from code, and verify them by running them somewhere safe.</li>
-    <li><b>Distinct beats more.</b> Gains came from new commands and contrasting examples. Near-copies taught memorising, and more steps on the same rows made the model worse on new ones.</li>
-    <li><b>Do not trust one judge.</b> Plant known-wrong answers in every batch and see whether they are caught. Keep an exact-match score next to every "equivalent" score.</li>
-    <li><b>Loss is not accuracy.</b> Pick checkpoints by answers on held-out questions, and decide the metric and the pass mark before you train.</li>
-    <li><b>Small tests invent wins.</b> With a few hundred questions, anything under about five points is noise. Use a paired comparison on the same questions.</li>
-    <li><b>Prove a new loss term moves the weights.</b> Ours had no gradient and silently did nothing for a whole run. A ten-line test would have found it.</li>
-    <li><b>Save often when the machine can vanish.</b> Free GPUs disappear. Split long runs, checksum the parts, and resume.</li>
-    <li><b>Test the product, not only the model.</b> A distro tag that helped every benchmark broke everyday requests in the tool, and no benchmark showed it.</li>
+    <li><b>Build the test first and keep it out of reach.</b> Freeze it with a checksum and never choose a model by the set you report on.</li>
+    <li><b>Make the test big.</b> Small test sets invent wins.</li>
+    <li><b>Check for leaks three ways:</b> exact text, the same command in other words, and near-identical wording.</li>
+    <li><b>Distinct beats more.</b> New commands and contrast examples help; near-copies teach memorising.</li>
+    <li><b>Write data the way your users type,</b> short and messy, not the way a model writes.</li>
+    <li><b>Loss is not accuracy.</b> Choose checkpoints by answers to held-out questions.</li>
+    <li><b>If a new round forgets, average it</b> with the earlier one, then prove the gain on a frozen set.</li>
+    <li><b>Prove that each new training step does what it claims</b> before a long run.</li>
+    <li><b>Test the product, not only the model.</b></li>
+    <li><b>Some problems are not training problems.</b> "start claude" was fixed by a rule that looks at which programs are installed, not by more data.</li>
   </ol>
 
-  <h2 id="diy">Do it yourself</h2>
-  <p>Everything needed to repeat or change this is public. These steps use the real files.</p>
+  <h2 id="diy">Fine-tune your own</h2>
+  <p>These steps use the real files.</p>
   <ol>
-    <li><b>Look at the data.</b> <code>pip install datasets</code>, then <code>load_dataset("Manas200/shellm-data", split="train")</code>. Each row has the request, the command, where the row came from and on which distros the command ran.</li>
-    <li><b>Check a training file.</b> Clone <a href={code}>the repository</a> and run <code>python3 data/validate.py train.jsonl</code>. It checks the format and that no request equals a test question.</li>
-    <li><b>Train.</b> <code>python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run</code>. It does a full fine-tune with loss on the command only. The notes at the top of the file explain the options and how to resume.</li>
-    <li><b>Convert it.</b> <code>bash scripts/build_gguf.sh my-run</code> makes the 8-bit file that llama.cpp runs on a processor. It needs a built llama.cpp checkout; point <code>LLAMA_CPP</code> at it.</li>
-    <li><b>Score it honestly.</b> <code>scripts/score_v5.py</code> and the notes in <code>data/eval/exam_v5/README.md</code> show how to score a model on the practice questions, with two blind judges and planted wrong answers.</li>
-    <li><b>Change something and measure.</b> Add a skill, cap the phrasings differently or try another base model. Compare it with v19 on the same questions, and treat a gain under five points as noise.</li>
+    <li><b>Write your test set first</b> and decide what score will count as better, before training anything.</li>
+    <li><b>Look at the data.</b> <code>pip install datasets</code>, then <code>load_dataset("Manas200/shellm-data", split="train")</code>.</li>
+    <li><b>Check your training file</b> before every run: the format, the tags, and that no request equals a test question.</li>
+    <li><b>Try a tiny run first</b> with <code>--smoke</code>, so that a broken script fails in minutes, not hours.</li>
+    <li><b>Train.</b> Clone <a href={code}>the repository</a> and run <code>python train/train.py --model Qwen/Qwen2.5-Coder-0.5B-Instruct --data train.jsonl --out my-run</code>. The notes at the top of the file explain the options and how to resume.</li>
+    <li><b>Convert it.</b> <code>bash scripts/build_gguf.sh my-run</code> makes the 8-bit file. It needs a built llama.cpp checkout; point <code>LLAMA_CPP</code> at it.</li>
+    <li><b>Score it honestly:</b> two blind judges, wrong answers planted among the real ones, and an exact-match count beside the judged one.</li>
+    <li><b>Change one thing and measure again.</b></li>
   </ol>
 
   <h2 id="links">Take it with you</h2>
   <ul>
-    <li><a href={model}>The model</a>: one 531 MB file, with a short example for using it in your own code.</li>
-    <li><a href={data}>The complete dataset</a>: all 265,724 rows, where each came from, and how to load it.</li>
-    <li><a href={code}>The code</a>: the tool, the training script and the checks. The detailed numbers are in <code>docs/REPORT_v19.md</code> and <code>docs/LEARNINGS.md</code>.</li>
+    <li><a href={model}>The model</a>, with a short example for using it in your own code.</li>
+    <li><a href={data}>The complete dataset</a>: all 265,724 rows and where each came from.</li>
+    <li><a href={code}>The code</a>: the tool, the training script and the checks.</li>
     <li><a href={code + "/issues"}>Tell us about a wrong answer</a>.</li>
   </ul>
 </Doc>

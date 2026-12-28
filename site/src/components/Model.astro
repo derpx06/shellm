@@ -1,51 +1,57 @@
 ---
-// shellm 0.6.0 beta 1 in one card. Figures: docs/RELEASE_0.6.0b1.md (scores) and data/final/train_v29.jsonl (rows).
+// shellm-small (version 0.6) in one card.
 import Win from "./Win.astro";
 import Install from "./Install.astro";
-import { CMD } from "../lib/site.js";
-const facts = [[0.5, 1, "B", "parameters"], [531, 0, " MB", "one file"], [265724, 0, "", "training rows"], [0.5, 1, " s", "to answer on a CPU"]];
-const charts = [
-  ["By difficulty", [["Simple", 95.1], ["Medium", 80.7], ["Hard", 49.5]]],
-  ["By kind of job", [["System", 90.7], ["Files", 86.3], ["Badly typed", 84.7], ["Network", 82.8], ["Media", 81.2], ["Installing software", 77.8], ["Developer tools", 76.1]]],
-];
+import { BOARD, TESTS, CMD } from "../lib/site.js";
 ---
-<Win title="shellm 0.6.0 beta 1" class="rise flush">
-  <dl>{facts.map(([v, places, unit, label]) => <div><dt>{label}</dt><dd><span data-count={v} data-places={places}>{v.toLocaleString("en-US")}</span>{unit}</dd></div>)}</dl>
-  <div class="charts">
-    {charts.map(([title, rows]) => <div>
-      <h3>{title}</h3>
-      <ul class="bars">{rows.map(([name, v]) => <li><span>{name}</span><i style={`--w:${v}%`}></i><b><span data-count={v} data-places="1">{v}</span>%</b></li>)}</ul>
-    </div>)}
+<Win title="model card" class="rise flush">
+  <div class="name">
+    <h3>shellm-small</h3>
+    <ul><li>version 0.6</li><li>0.5B parameters</li><li>531 MB file</li><li>for Linux</li></ul>
   </div>
-  <p class="scored">676 everyday requests judged by AI, a set that also helped choose the model. On a locked exam of 1,910 hard questions: <b>59.5%</b>. Hard ones are wrong about half the time.</p>
+  <div class="board">
+    <table>
+      <caption class="sr">Requests passed, by model and test</caption>
+      <thead><tr><th scope="col">Requests passed</th>{BOARD.map(x => <th scope="col" class={x.ours ? "me" : undefined}>{x.name}<small>{x.size}</small></th>)}</tr></thead>
+      <tbody>{TESTS.map(([key, label, note]) => <tr><th scope="row">{label}<small>{note}</small></th>{BOARD.map(x => <td class={x.ours ? "me" : undefined}>{x[key] == null ? "–" : `${x[key]}%`}</td>)}</tr>)}</tbody>
+    </table>
+    <p>Others are general models not trained for shell, with scores from <a href="https://arxiv.org/html/2502.06858v1">the test's authors</a>. Our test is AI-judged, model on its own. – not run. <a href="/how-it-was-built/#others">Full notes</a></p>
+  </div>
   <div class="get">
-    <p>Beta 1 is opt-in:</p>
-    <Install cmd={CMD.replace("install.sh", "install-beta.sh")} />
-    <p class="links"><a href="https://huggingface.co/Manas200/shellm/tree/beta">Model</a><a href="https://huggingface.co/datasets/Manas200/shellm-data">Training data</a><a href="/how-it-was-built/">How it was built</a></p>
+    <p>Install it:</p>
+    <Install cmd={CMD} />
+    <p class="links"><a href="https://huggingface.co/Manas200/shellm-small">Model</a><a href="https://huggingface.co/datasets/Manas200/shellm-data">Training data</a><a href="/how-it-was-built/">How it was built</a></p>
   </div>
 </Win>
 <style>
-  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-  dl > div { display: flex; flex-direction: column-reverse; align-items: center; padding: 14px 8px; background: var(--surface); text-align: center; }
-  dd { font: 900 clamp(1.7rem, 3.4vw, 2.7rem)/1 var(--display); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  dt { margin-top: 2px; font-size: .78rem; color: var(--soft); }
-  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; padding: 18px 24px; text-align: left; }
-  h3 { margin-bottom: 10px; font: 600 .72rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
-  ul { list-style: none; display: grid; gap: 7px; }
-  li { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; font-size: .82rem; }
-  li b { text-align: right; font-variant-numeric: tabular-nums; }
-  /* one measure per chart, so one hue; the track shows the whole */
-  .bars i { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--w), var(--raised) var(--w)); }
-  .scored { padding: 10px 24px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--soft); text-align: center; }
-  .scored b { color: var(--accent); }
+  .name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  .name h3 { font: 900 clamp(2.1rem, 4.4vw, 3rem)/1 var(--display); text-transform: uppercase; color: var(--accent); }
+  .name ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+  .name li { display: block; padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 6px; font-size: .78rem; }
+  .board { padding: 10px 12px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+  th, td { padding: 6px 4px; }
+  thead th { vertical-align: bottom; font-size: .76rem; font-weight: 600; line-height: 1.25; }
+  th small { display: block; font-size: .72rem; font-weight: 400; color: var(--soft); }
+  th:first-child { width: 14%; text-align: left; font-size: .84rem; font-weight: 600; }
+  tbody tr { border-top: 1px solid var(--line); }
+  td { font: 800 clamp(1.1rem, 2.4vw, 1.75rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+  .me { background: var(--accent); color: var(--on-accent); }
+  .me small { color: var(--on-accent); }
+  .board p { margin-top: 10px; padding-inline: 4px; font-size: .76rem; color: var(--soft); text-align: left; }
   .get { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--deep); font-size: .86rem; }
-  .get > :global(.install) { flex: 1 1 440px; max-width: 640px; }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; width: 100%; }
+  .get > :global(.install) { flex: 1 1 600px; max-width: 620px; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
   .links a { padding-block: 4px; color: var(--ink); }
   @media (max-width: 700px) {
-    dl { grid-template-columns: 1fr 1fr; }
-    .charts { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    table { display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; grid-template-rows: repeat(9, auto); }
+    caption { position: absolute; }
+    thead, tbody, tr { display: contents; }
+    th, td { display: flex; flex-direction: column; justify-content: center; align-items: center; border-top: 1px solid var(--line); }
+    thead th { align-items: flex-start; text-align: left; vertical-align: middle; }
+    th:first-child { width: auto; }
     .get > :global(.install) { flex-basis: 100%; }
-    .scored { padding-inline: 14px; }
+    .get :global(code) { font-size: .72rem; }
+    .board p { font-size: .72rem; }
   }
 </style>

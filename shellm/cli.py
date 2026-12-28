@@ -15,7 +15,7 @@
 Before the command: !! can destroy data, ! know this first, ~ changes something, no mark: only looks."""
 import os, re, shutil, sys, threading, time
 from . import __version__, engine, serve, shells, update
-from .core import LANG_PKG, BUILTINS, choose, detect_distro, help_text, programs, prompt_tag, system_command, to_local, normalise, parse_output
+from .core import LANG_PKG, BUILTINS, choose, detect_distro, help_text, programs, prompt_tag, system_command, to_local, normalise, parse_output, fit
 from .explain import explain
 from .ground import SLOT, GAP, ground, last as slot_info, local_hint
 from .safety import level
@@ -36,7 +36,7 @@ def answer(request, full=False):
         return {**r, "command": hint, "confidence": 1.0, "warnings": []}
     if tag == "posix" and distro != "posix" and system_command(r["command"]) and not LANG_PKG.search(request): r = ask(distro)  # the words did not say it, the answer did
     if distro == "posix" and system_command(r["command"]): r["warnings"].append("unknown-distro")
-    return r
+    return {**r, "command": fit(r["command"])}
 
 
 def is_unsure(request, r):
@@ -120,7 +120,7 @@ def alternatives(request, r, current, widget):
     other = choose([to_local(normalise(parse_output(c))) for c in waiting(lambda: serve.candidates(request, other_tag, 1, None), widget)])["command"]
     ranked = list(r["tally"])
     grounded = [ground(c, request)[0] for c in ranked[:1] + [other] + ranked[1:] if c]
-    return list(dict.fromkeys(c for c in [current] + grounded if c))[:3]
+    return list(dict.fromkeys(fit(c) for c in [current] + grounded if c))[:3]
 
 
 TAGS = {"red": "DESTRUCTIVE.", "yellow": "CAREFUL.", "change": "changes things."}

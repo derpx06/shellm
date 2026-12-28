@@ -124,7 +124,7 @@ def ground(command, request):
         first = command.index(GAP)
         command = command[:first] + GAP + command[first + 1:].replace(GAP, "")
         if last["slot"] is None: notes.append("which one? type the name at the cursor")
-    elif re.fullmatch(r"\s*(sudo\s+)?(rm|cat|head|tail|nano|mv|cp)(\s+-[\w-]*)*\s*(--)?\s*", command):
+    elif re.fullmatch(r"\s*(sudo\s+)?(rm|cat|head|tail|mv|cp)(\s+-[\w-]*)*\s*(--)?\s*", command):
         command = command.rstrip() + " " + GAP; notes.append("which file? type its name at the cursor")
     return command, notes, others
 

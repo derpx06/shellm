@@ -35,9 +35,13 @@ NAMED = [(re.compile(p, re.I), t) for p, t in (
     (r"\b(arch( ?linux)?|manjaro|endeavou?r(os)?|pacman)\b", "arch"), (r"\balpine\b|\bapk\b", "alpine"), (r"\b(open ?suse|suse|tumbleweed|zypper)\b", "suse"))]
 
 
+# "install node", "uninstall ruby": the language itself, not one of its libraries
+ITSELF = re.compile(r"\b(un|re)?install\s+(node(js)?|npm|python3?|pip3?|ruby|rust|golang|go|composer)(\s+(on|in)\s+(my\s+)?\w+(\s+(machine|system|computer))?)?\s*$", re.I)
+
+
 def prompt_tag(request, distro):
     """The distro the request names ('on fedora'), else the host distro for requests about installing, packages, services or the firewall (typos allowed), else posix."""
-    if LANG_PKG.search(request): return "posix"
+    if LANG_PKG.search(request) and not ITSELF.search(request): return "posix"
     for rx, t in NAMED:
         if rx.search(request): return t
     if DISTRO_WORDS.search(request): return distro
@@ -87,6 +91,73 @@ def to_local(command, have=shutil.which):
         if new and not have(new[0]): new = None
     if prog == "useradd" and len(names) == 1 and not opts and have("useradd"): new = ["useradd", "-m"] + names
     return " ".join(new) if new else command
+
+
+# what the package managers and account tools do only for the administrator; without sudo they fail for the person who typed it
+_APT = "install remove purge update upgrade full-upgrade dist-upgrade autoremove autoclean clean reinstall build-dep"
+_DNF = "install remove erase upgrade update downgrade reinstall autoremove distro-sync swap clean group"
+ADMIN = {"apt": _APT, "apt-get": _APT, "apt-mark": "hold unhold auto manual", "dnf": _DNF, "yum": _DNF, "apk": "add del update upgrade fix",
+         "zypper": "install in remove rm update up dup dist-upgrade patch refresh ref addrepo ar removerepo rr", "snap": "install remove refresh"}
+ADMIN = {k: set(v.split()) for k, v in ADMIN.items()}
+
+
+# words people use that are not the package's name there; every entry was checked with that distro's own package manager
+PKG = {"pacman": "telegram=telegram-desktop node=nodejs java=jdk-openjdk pip=python-pip dig=bind nslookup=bind netstat=net-tools ifconfig=net-tools ssh=openssh g++=gcc golang=go apache2=apache httpd=apache ping=iputils nc=openbsd-netcat postgres=postgresql",
+       "apt": "node=nodejs java=default-jdk docker=docker.io dig=bind9-dnsutils nslookup=bind9-dnsutils netstat=net-tools ifconfig=net-tools python=python3 apache=apache2 httpd=apache2 sqlite=sqlite3 fd=fd-find netcat=netcat-openbsd nc=netcat-openbsd ping=iputils-ping postgres=postgresql mysql=default-mysql-server",
+       "dnf": "node=nodejs dig=bind-utils nslookup=bind-utils netstat=net-tools ifconfig=net-tools ssh=openssh-clients netcat=nmap-ncat apache=httpd apache2=httpd sqlite3=sqlite fd=fd-find ping=iputils postgres=postgresql",
+       "apk": "telegram=telegram-desktop node=nodejs java=openjdk21 pip=py3-pip dig=bind-tools nslookup=bind-tools netstat=net-tools ifconfig=net-tools ssh=openssh-client golang=go python=python3 apache=apache2 httpd=apache2 sqlite3=sqlite netcat=netcat-openbsd nc=netcat-openbsd ping=iputils-ping postgres=postgresql",
+       "zypper": "telegram=telegram-desktop node=nodejs pip=python3-pip dig=bind-utils nslookup=bind-utils netstat=net-tools-deprecated ifconfig=net-tools-deprecated ssh=openssh-clients g++=gcc-c++ python=python3 apache=apache2 nc=netcat-openbsd ping=iputils postgres=postgresql"}
+PKG = {pm: dict(x.split("=") for x in v.split()) for pm, v in PKG.items()}
+
+
+def _each_part(command, change):
+    """change() on each command of  a && b ; c . With quotes in it a ; may be text, so then only the start is looked at."""
+    parts = [command] if "'" in command or '"' in command else re.split(r"(&&|\|\||;)", command)
+    for i in range(0, len(parts), 2): parts[i] = change(parts[i])
+    return "".join(parts)
+
+
+def package_names(command):
+    """install telegram -> the name the package has on that system. Only the words after an install command change."""
+    def change(part):
+        m = re.match(r"^(\s*(?:(?:sudo|doas)\s+)?(?:\w+=\S*\s+)*)(pacman|apt-get|apt|dnf|apk|zypper)(\s.*)$", part, re.S)
+        if not m: return part
+        pm, bits = "apt" if m[2] == "apt-get" else m[2], re.split(r"(\s+)", m[3])
+        words = [i for i, b in enumerate(bits) if b and not b.isspace()]
+        if pm == "pacman": verb = next((i for i in words[:1] if re.match(r"-S(?![a-z]*[silgp])", bits[i])), None)
+        else: verb = next((i for i in words if not bits[i].startswith("-")), None); verb = verb if verb is not None and bits[verb] in ("install", "in", "add") else None
+        if verb is None: return part
+        for i in words:
+            if i > verb: bits[i] = PKG[pm].get(bits[i], bits[i])
+        return m[1] + m[2] + "".join(bits)
+    return _each_part(command, change)
+
+
+def needs_admin(prog, args):
+    if "--help" in args or "--version" in args: return False
+    words = [a for a in args if not a.startswith("-")]
+    if prog == "pacman":  # -S -R -U -D change the system; -Ss -Si -Sl -Sg -Sp only look
+        op = args[0] if args else ""
+        return bool(re.match(r"-([RUD]|S(?![a-z]*[silgp])|F[a-z]*y)", op)) or op in ("--sync", "--remove", "--upgrade")
+    if prog == "dpkg": return bool({"-i", "-r", "-P", "--install", "--remove", "--purge", "--configure"} & set(args))
+    if prog in ("ufw", "useradd", "usermod", "groupadd", "groupmod", "passwd"): return bool(args)  # plain passwd is your own: no sudo
+    return bool(words) and words[0] in ADMIN.get(prog, ())
+
+
+def as_admin(command, root=None, have=shutil.which):
+    """sudo (doas where there is no sudo) in front of each part that needs the administrator. Nothing for root."""
+    root = os.geteuid() == 0 if root is None else root
+    tool = next((t for t in ("sudo", "doas") if have(t)), None)
+    if root or not tool: return command
+    def change(part):
+        m = re.match(r"^(\s*)((?:\w+=\S*\s+)*)(\S+)(.*)$", part, re.S)
+        return f"{m[1]}{tool} {m[2]}{m[3]}{m[4]}" if m and needs_admin(m[3], m[4].split()) else part
+    return _each_part(command, change)
+
+
+def fit(command):
+    """The last step before a command is shown: package names that exist here, and sudo where it cannot work without."""
+    return as_admin(package_names(command))
 
 
 def normalise(cmd):

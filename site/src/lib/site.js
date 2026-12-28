@@ -36,5 +36,19 @@ export const FAQ = [
   ["Which shells?", "bash, zsh and fish. It needs Python 3.10 or newer, on x86_64 with AVX2 or on aarch64."],
   ["How do I remove it?", "Run shellm --uninstall."],
 ];
-export const LINKS = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["Changelog", "/changelog/"], ["GitHub", REPO], ["Model", "https://huggingface.co/Manas200/shellm"], ["Training data", "https://huggingface.co/datasets/Manas200/shellm-data"]];
+export const LINKS = [["Docs", "/docs/"], ["How it was built", "/how-it-was-built/"], ["Changelog", "/changelog/"], ["GitHub", REPO], ["Model", "https://huggingface.co/Manas200/shellm-small"], ["Training data", "https://huggingface.co/datasets/Manas200/shellm-data"]];
 export const CREDITS = "MIT code. Built on Qwen2.5-Coder (Apache 2.0) with data including tldr-pages (CC BY 4.0), NL2Bash and NL2SH-ALFA (MIT).";
+
+// Requests passed, in percent; null = not run. alfa: the public test InterCode-ALFA (300). own: our everyday test (676).
+// Others are general models not trained for shell, each at its best setting, as published by the test's authors (arXiv 2502.06858, table 5).
+export const TESTS = [["alfa", "Public test", "InterCode-ALFA, 300"], ["own", "Our test", "everyday, 676"]];
+export const BOARD = [
+  { name: "Ours", size: "0.5B", ours: true, alfa: 62, own: 84 },
+  { name: "Qwen Coder", size: "7B", alfa: 62 },
+  { name: "Qwen Coder", size: "3B", alfa: 58 },
+  { name: "Llama 3.1", size: "8B", alfa: 56 },
+  { name: "Qwen Coder", size: "1.5B", alfa: 50 },
+  { name: "Llama 3.2", size: "3B", alfa: 49 },
+  { name: "Qwen Coder, our base", size: "0.5B", alfa: 36, own: 37 },
+  { name: "Llama 3.2", size: "1B", alfa: 34 },
+];
