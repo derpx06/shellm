@@ -1,53 +1,16 @@
 # shellm-small: plain English in, one Linux command out
 
-> **For now this model is for Linux only.** Windows and macOS versions are coming soon.
+**A 531 MB model that beats Llama 3.1 8B, sixteen times its size, on a public shell test.** It runs on your own laptop CPU: no GPU, no cloud, no API key, and your words never leave your machine.
 
-*Version 0.6*
+*Version 0.6* · **For now for Linux only.** Windows and macOS versions are coming soon.
 
-**A tiny model that punches far above its size.** Half a billion parameters, about 530 MB, running on your own laptop CPU: no GPU, no cloud, no API key, and your words never leave your machine.
-
+## Usage
 ```sh
 curl -fsSL https://shellm.derpx06.com/install.sh | sh
 shellm show the biggest folders here
 ```
 
-- **Beats Llama 3.1 8B**, 16 times its size, on a public shell test, and draws level with a 7B
-- **94% of simple requests right** and **83% of everyday requests right** on our tests
-- **Answers in about a second** once loaded
-- **Just the command**, no chat and no explanation to copy around
-- **Knows your Linux**: apt, dnf, pacman, apk and zypper
-- **Safe by design** in the [shellm tool](https://github.com/derpx06/shellm): it never runs anything, and it marks risky commands before you press Enter
-- **Fully open**: the model, the code and [the 265,724-row dataset](https://huggingface.co/datasets/Manas200/shellm-data)
-
-- Code and issues: https://github.com/derpx06/shellm · How it was built: https://shellm.derpx06.com/how-it-was-built/
-- File: `shellm-q8.gguf`, sha256 `f02b335333b0b5a5c31139af1c862095f31af002f525fd36b7c8d72e5cb7d127`
-- Prompt: system `Convert the request to one Linux shell command. Output only the command.`, user `[tag] request` (tag: posix, debian, rhel, arch, alpine or suse).
-
-## Next to bigger models
-
-| Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
-|---|---|---|---|---|---|---|---|---|
-| Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
-| Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |
-
-## How it was trained
-Three full fine-tunes of the public Qwen weights, on growing versions of the training data (244,497, 253,140 and 265,724 rows), with their weights averaged into one model. One pass each, learning rate 2e-5 with a cosine schedule, loss on the command only. It was **not** trained with DPO or a teacher model. The full story, including what failed, is on [How it was built](https://shellm.derpx06.com/how-it-was-built/).
-
-## Better than our last release on every test
-On our own tests, judged by language models with planted wrong answers to check the judges:
-
-| Test | Version 0.5.5 (older model) | Version 0.6 (this model) |
-|---|---|---|
-| Natural everyday requests (676) | 64.2% | 82.8% |
-| Older everyday set (394) | 72.6% | 86.3% |
-| Simple commands (777, automatic check) | 85.3% | 94.3% |
-| Hard practice set (1,000) | 49.9% | 55.6% |
-| Locked final exam (1,910 hard) | 54.8% | 59.5% |
-
-The 676 and 394 sets are run through the shellm tool, the other three with the model alone. The 676-request set also helped choose the model; the final exam did not. **It can still be wrong, so read a command before you run it.** Typos, two jobs in one sentence and long multi-step requests are the weak spots. The model usually writes package commands without `sudo`; the shellm tool adds it.
-
-## Use it from your own code
-The prompt must be exactly this format, or the answers get worse.
+From your own code: the prompt must be exactly this format, or the answers get worse.
 
 ```python
 # pip install llama-cpp-python huggingface_hub
@@ -66,6 +29,42 @@ print(command("show disk usage of each folder here, biggest first"))
 ```
 
 The tool adds the checks that make it safer to use (known program, real flags, risk marks, nothing ever run): https://github.com/derpx06/shellm
+
+## Why you will like it
+- **Beats Llama 3.1 8B**, 16 times its size, on a public shell test, and draws level with a 7B
+- **94% of simple requests right** and **83% of everyday requests right** on our tests
+- **Answers in about a second** once loaded
+- **Just the command**, no chat and no explanation to copy around
+- **Knows your Linux**: apt, dnf, pacman, apk and zypper
+- **Safe by design** in the [shellm tool](https://github.com/derpx06/shellm): it never runs anything, and it marks risky commands before you press Enter
+- **Fully open**: the model, the code and [the 265,724-row dataset](https://huggingface.co/datasets/Manas200/shellm-data)
+
+## Next to bigger models
+| Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
+|---|---|---|---|---|---|---|---|---|
+| Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
+| Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |
+
+## Better than our last release on every test
+On our own tests, judged by language models with planted wrong answers to check the judges:
+
+| Test | Version 0.5.5 (older model) | Version 0.6 (this model) |
+|---|---|---|
+| Natural everyday requests (676) | 64.2% | 82.8% |
+| Older everyday set (394) | 72.6% | 86.3% |
+| Simple commands (777, automatic check) | 85.3% | 94.3% |
+| Hard practice set (1,000) | 49.9% | 55.6% |
+| Locked final exam (1,910 hard) | 54.8% | 59.5% |
+
+The 676 and 394 sets are run through the shellm tool, the other three with the model alone. The 676-request set also helped choose the model; the final exam did not. **It can still be wrong, so read a command before you run it.** Typos, two jobs in one sentence and long multi-step requests are the weak spots. The model usually writes package commands without `sudo`; the shellm tool adds it.
+
+## How it was trained
+Three full fine-tunes of the public Qwen weights, on growing versions of the training data (244,497, 253,140 and 265,724 rows), with their weights averaged into one model. One pass each, learning rate 2e-5 with a cosine schedule, loss on the command only. It was **not** trained with DPO or a teacher model. The full story, including what failed, is on [How it was built](https://shellm.derpx06.com/how-it-was-built/).
+
+## Files and format
+- Code and issues: https://github.com/derpx06/shellm · How it was built: https://shellm.derpx06.com/how-it-was-built/
+- File: `shellm-q8.gguf`, sha256 `f02b335333b0b5a5c31139af1c862095f31af002f525fd36b7c8d72e5cb7d127`
+- Prompt: system `Convert the request to one Linux shell command. Output only the command.`, user `[tag] request` (tag: posix, debian, rhel, arch, alpine or suse).
 
 ## Older versions
 The 0.5.5 model is kept under the tag [`v0.5.5`](https://huggingface.co/Manas200/shellm-small/tree/v0.5.5).
