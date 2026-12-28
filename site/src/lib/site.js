@@ -43,7 +43,7 @@ export const CREDITS = "MIT code. Built on Qwen2.5-Coder (Apache 2.0) with data 
 // Others are general models not trained for shell, each at its best setting, as published by the test's authors (arXiv 2502.06858, table 5).
 export const TESTS = [["alfa", "Public test", "InterCode-ALFA, 300"], ["own", "Our test", "everyday, 676"]];
 export const BOARD = [
-  { name: "Ours", size: "0.5B", ours: true, alfa: 62, own: 84 },
+  { name: "shellm-small", size: "0.5B", ours: true, alfa: 62, own: 84 },
   { name: "Qwen Coder", size: "7B", alfa: 62 },
   { name: "Qwen Coder", size: "3B", alfa: 58 },
   { name: "Llama 3.1", size: "8B", alfa: 56 },
