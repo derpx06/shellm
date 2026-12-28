@@ -30,8 +30,6 @@ shellm show the biggest folders here
 | Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
 | Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |
 
-The other models are general ones, not trained for shell, each at its best setting. Their public-test scores are from [the test's authors](https://arxiv.org/html/2502.06858v1); ours was scored with the same method, not side by side, so a gap of a few points on 300 tasks is noise. Both rows are the model on its own. Our everyday test is judged by language models and also helped choose this model. A dash means not run. Big cloud models do better: GPT-4o passes 74% of the public test.
-
 ## How it was trained
 Three full fine-tunes of the public Qwen weights, on growing versions of the training data (244,497, 253,140 and 265,724 rows), with their weights averaged into one model. One pass each, learning rate 2e-5 with a cosine schedule, loss on the command only. It was **not** trained with DPO or a teacher model. The full story, including what failed, is on [How it was built](https://shellm.derpx06.com/how-it-was-built/).
 

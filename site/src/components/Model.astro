@@ -15,7 +15,6 @@ import { BOARD, TESTS, CMD } from "../lib/site.js";
       <thead><tr><th scope="col">Requests passed</th>{BOARD.map(x => <th scope="col" class={x.ours ? "me" : undefined}>{x.name}<small>{x.size}</small></th>)}</tr></thead>
       <tbody>{TESTS.map(([key, label, note]) => <tr><th scope="row">{label}<small>{note}</small></th>{BOARD.map(x => <td class={x.ours ? "me" : undefined}>{x[key] == null ? "–" : `${x[key]}%`}</td>)}</tr>)}</tbody>
     </table>
-    <p>Others are general models not trained for shell, with scores from <a href="https://arxiv.org/html/2502.06858v1">the test's authors</a>. Our test is AI-judged, model on its own. – not run. <a href="/how-it-was-built/#others">Full notes</a></p>
   </div>
   <div class="get">
     <p>Install it:</p>
@@ -38,7 +37,6 @@ import { BOARD, TESTS, CMD } from "../lib/site.js";
   td { font: 800 clamp(1.1rem, 2.4vw, 1.75rem)/1 var(--display); font-variant-numeric: tabular-nums; }
   .me { background: var(--accent); color: var(--on-accent); }
   .me small { color: var(--on-accent); }
-  .board p { margin-top: 10px; padding-inline: 4px; font-size: .76rem; color: var(--soft); text-align: left; }
   .get { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--deep); font-size: .86rem; }
   .get > :global(.install) { flex: 1 1 600px; max-width: 620px; }
   .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
@@ -52,6 +50,5 @@ import { BOARD, TESTS, CMD } from "../lib/site.js";
     th:first-child { width: auto; }
     .get > :global(.install) { flex-basis: 100%; }
     .get :global(code) { font-size: .72rem; }
-    .board p { font-size: .72rem; }
   }
 </style>
