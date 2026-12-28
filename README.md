@@ -48,7 +48,7 @@ In bash and fish also quote `*`.
 
 ### Next to bigger models
 
-| Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B (our base) | Llama 3.2 1B |
+| Requests passed | **shellm-small** 0.5B | Qwen Coder 7B | Qwen Coder 3B | Llama 3.1 8B | Qwen Coder 1.5B | Llama 3.2 3B | Qwen Coder 0.5B | Llama 3.2 1B |
 |---|---|---|---|---|---|---|---|---|
 | Public test, InterCode-ALFA (300) | **62%** | 62% | 58% | 56% | 50% | 49% | 36% | 34% |
 | Our everyday test (676) | **84%** | – | – | – | – | – | 37% | – |

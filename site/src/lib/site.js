@@ -49,6 +49,6 @@ export const BOARD = [
   { name: "Llama 3.1", size: "8B", alfa: 56 },
   { name: "Qwen Coder", size: "1.5B", alfa: 50 },
   { name: "Llama 3.2", size: "3B", alfa: 49 },
-  { name: "Qwen Coder, our base", size: "0.5B", alfa: 36, own: 37 },
+  { name: "Qwen Coder", size: "0.5B", alfa: 36, own: 37 },
   { name: "Llama 3.2", size: "1B", alfa: 34 },
 ];
